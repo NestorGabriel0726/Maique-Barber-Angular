@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MaiqueBarber.Api.Services;
 
-public sealed class BarberService(BarberDbContext db, TokenService tokens)
+public sealed class BarberService(BarberDbContext db, TokenService tokens, TimeProvider clock)
 {
     private static readonly PasswordHasher<Usuario> Hasher = new();
     private const int GradeMinutos = 30;
@@ -24,8 +24,8 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens)
             Nome = request.Nome.Trim(),
             Email = email,
             Telefone = telefone,
-            Papel = PapelUsuario.Cliente,
-            CriadoEm = DateTimeOffset.UtcNow
+            Papel = PapelUsuario.Cliente, // cadastro público nunca cria barbeiro
+            CriadoEm = clock.GetUtcNow()
         };
         usuario.SenhaHash = Hasher.HashPassword(usuario, request.Senha);
         db.Usuarios.Add(usuario);
@@ -109,7 +109,7 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens)
             .Select(b => new { b.InicioUtc, b.FimUtc })
             .ToListAsync();
 
-        var agoraUtc = DateTimeOffset.UtcNow;
+        var agoraUtc = clock.GetUtcNow();
         var livres = new List<string>();
 
         foreach (var janela in janelas)
@@ -154,7 +154,7 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens)
         var inicioUtc = TimeZoneHelper.LocalDateTimeToUtc(data, horario);
         var fimUtc = inicioUtc.AddMinutes(servico.DuracaoMinutos);
 
-        if (inicioUtc <= DateTimeOffset.UtcNow)
+        if (inicioUtc <= clock.GetUtcNow())
             throw new ApiException(StatusCodes.Status400BadRequest, "Não é possível agendar no passado.");
 
         if (!await CabeNoExpediente(data, horario, servico.DuracaoMinutos))
@@ -175,7 +175,7 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens)
             if (bloqueio)
                 throw new ApiException(StatusCodes.Status409Conflict, "Horário bloqueado na agenda.");
 
-            var agora = DateTimeOffset.UtcNow;
+            var agora = clock.GetUtcNow();
             var ag = new Agendamento
             {
                 Id = Guid.NewGuid(),
@@ -195,7 +195,11 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens)
 
             return await MontarResposta(ag.Id);
         }
-        catch (DbUpdateException)
+        catch (ApiException)
+        {
+            throw;
+        }
+        catch (Exception ex) when (ex is DbUpdateException || IsConcurrencyConflict(ex))
         {
             throw new ApiException(StatusCodes.Status409Conflict, "Horário indisponível para a duração deste serviço.");
         }
@@ -235,7 +239,7 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens)
         // Pendente
         if (papel == PapelUsuario.Cliente)
         {
-            var restante = ag.InicioUtc - DateTimeOffset.UtcNow;
+            var restante = ag.InicioUtc - clock.GetUtcNow();
             if (restante < AntecedenciaCancelamentoCliente)
                 throw new ApiException(StatusCodes.Status403Forbidden, "Cancelamento pelo cliente só é permitido com pelo menos 2 horas de antecedência.");
         }
@@ -245,7 +249,7 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens)
         }
 
         ag.Status = StatusAgendamento.Cancelado;
-        ag.AtualizadoEm = DateTimeOffset.UtcNow;
+        ag.AtualizadoEm = clock.GetUtcNow();
         try
         {
             await db.SaveChangesAsync();
@@ -311,7 +315,7 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens)
             throw new ApiException(StatusCodes.Status409Conflict, "Somente reservas pendentes podem mudar de status.");
 
         ag.Status = novo;
-        ag.AtualizadoEm = DateTimeOffset.UtcNow;
+        ag.AtualizadoEm = clock.GetUtcNow();
         try
         {
             await db.SaveChangesAsync();
@@ -321,6 +325,19 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens)
         {
             throw new ApiException(StatusCodes.Status409Conflict, "O agendamento foi alterado por outra operação. Tente novamente.");
         }
+    }
+
+    private static bool IsConcurrencyConflict(Exception ex)
+    {
+        for (var cur = ex; cur is not null; cur = cur.InnerException)
+        {
+            var msg = cur.Message;
+            if (msg.Contains("could not serialize", StringComparison.OrdinalIgnoreCase)
+                || msg.Contains("40001", StringComparison.Ordinal)
+                || msg.Contains("deadlock", StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
 
     private async Task<bool> CabeNoExpediente(DateOnly data, TimeOnly inicioLocal, int duracaoMin)

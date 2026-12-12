@@ -30,12 +30,16 @@ ASPNETCORE_ENVIRONMENT=Development dotnet run
 
 Swagger: [http://127.0.0.1:5080/swagger](http://127.0.0.1:5080/swagger)
 
-### Contas fictícias (seed)
+### Contas fictícias (seed opt-in)
 
-| Papel    | E-mail                     | Senha        |
-|----------|----------------------------|--------------|
-| Barbeiro | maique@barber.com          | Demo@123456  |
-| Cliente  | cliente.demo@maique.barber | Demo@123456  |
+O seed **não** roda por padrão. Em produção (`Demo:Enabled=false`) as migrations sobem o schema vazio, sem contas.
+
+Para demo local, use `ASPNETCORE_ENVIRONMENT=Development` (já com `Demo:Enabled=true` em `appsettings.Development.json`) ou defina `Demo__Enabled=true` + e-mails/senhas via env/User Secrets.
+
+| Papel    | E-mail                     | Senha (só Development) |
+|----------|----------------------------|------------------------|
+| Barbeiro | maique@barber.com          | Demo@123456            |
+| Cliente  | cliente.demo@maique.barber | Demo@123456            |
 
 ### Testar os 4 verbos no Swagger
 

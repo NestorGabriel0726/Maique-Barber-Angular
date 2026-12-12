@@ -1,4 +1,3 @@
-using MaiqueBarber.Api.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,11 +9,20 @@ public static class DemoSeed
     {
         await db.Database.MigrateAsync();
 
+        var demoEnabled = configuration.GetValue("Demo:Enabled", false);
+        if (!demoEnabled)
+        {
+            logger.LogInformation("Migrations aplicadas. Seed de demonstração desligado.");
+            return;
+        }
+
         var hasher = new PasswordHasher<Usuario>();
         var barberEmail = configuration["Demo:BarbeiroEmail"] ?? "maique@barber.com";
-        var barberSenha = configuration["Demo:BarbeiroSenha"] ?? "Demo@123456";
+        var barberSenha = configuration["Demo:BarbeiroSenha"]
+            ?? throw new InvalidOperationException("Demo:BarbeiroSenha é obrigatória quando Demo:Enabled=true.");
         var clienteEmail = configuration["Demo:ClienteEmail"] ?? "cliente.demo@maique.barber";
-        var clienteSenha = configuration["Demo:ClienteSenha"] ?? "Demo@123456";
+        var clienteSenha = configuration["Demo:ClienteSenha"]
+            ?? throw new InvalidOperationException("Demo:ClienteSenha é obrigatória quando Demo:Enabled=true.");
 
         if (!await db.Usuarios.AnyAsync(u => u.Email == barberEmail))
         {
@@ -46,6 +54,14 @@ public static class DemoSeed
             db.Usuarios.Add(cliente);
         }
 
+        await EnsureCatalogoAsync(db);
+        await db.SaveChangesAsync();
+        logger.LogInformation("Seed de demonstração aplicado.");
+    }
+
+    /// <summary>Catálogo mínimo para testes isolados (sem contas).</summary>
+    public static async Task EnsureCatalogoAsync(BarberDbContext db)
+    {
         if (!await db.Servicos.AnyAsync())
         {
             db.Servicos.AddRange(
@@ -60,7 +76,6 @@ public static class DemoSeed
 
         if (!await db.Expedientes.AnyAsync())
         {
-            // Ter–Sáb (2..6): 09–12 e 13–19 (almoço 12–13)
             foreach (var dia in new[] { 2, 3, 4, 5, 6 })
             {
                 db.Expedientes.Add(new Expediente
@@ -81,8 +96,5 @@ public static class DemoSeed
                 });
             }
         }
-
-        await db.SaveChangesAsync();
-        logger.LogInformation("Seed demo aplicado. Barbeiro={BarberEmail} Cliente={ClienteEmail}", barberEmail, clienteEmail);
     }
 }

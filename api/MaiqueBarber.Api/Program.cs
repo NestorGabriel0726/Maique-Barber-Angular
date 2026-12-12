@@ -35,6 +35,7 @@ builder.Services.AddDbContext<BarberDbContext>(options =>
     options.UseNpgsql(connection);
 });
 
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<BarberService>();
 builder.Services.AddSingleton<TokenService>();
 
