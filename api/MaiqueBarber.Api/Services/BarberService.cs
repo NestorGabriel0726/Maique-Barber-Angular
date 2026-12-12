@@ -2,6 +2,7 @@ using MaiqueBarber.Api.Data;
 using MaiqueBarber.Api.DTOs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace MaiqueBarber.Api.Services;
 
@@ -222,42 +223,53 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens, TimeP
     public async Task CancelarAgendamento(Guid usuarioId, PapelUsuario papel, Guid agendamentoId)
     {
         await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
-
-        var ag = await db.Agendamentos.SingleOrDefaultAsync(a => a.Id == agendamentoId);
-        if (ag is null || !TemAcesso(ag, usuarioId, papel))
-            throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
-
-        if (ag.Status == StatusAgendamento.Cancelado)
-        {
-            await tx.CommitAsync();
-            return;
-        }
-
-        if (ag.Status == StatusAgendamento.Concluido)
-            throw new ApiException(StatusCodes.Status409Conflict, "Atendimento concluído não pode ser cancelado.");
-
-        // Pendente
-        if (papel == PapelUsuario.Cliente)
-        {
-            var restante = ag.InicioUtc - clock.GetUtcNow();
-            if (restante < AntecedenciaCancelamentoCliente)
-                throw new ApiException(StatusCodes.Status403Forbidden, "Cancelamento pelo cliente só é permitido com pelo menos 2 horas de antecedência.");
-        }
-        else if (papel != PapelUsuario.Barbeiro)
-        {
-            throw new ApiException(StatusCodes.Status403Forbidden, "Sem permissão para cancelar.");
-        }
-
-        ag.Status = StatusAgendamento.Cancelado;
-        ag.AtualizadoEm = clock.GetUtcNow();
         try
         {
+            var ag = await CarregarAgendamentoParaAtualizacao(agendamentoId);
+            if (ag is null || !TemAcesso(ag, usuarioId, papel))
+                throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
+
+            if (ag.Status == StatusAgendamento.Cancelado)
+            {
+                await tx.CommitAsync();
+                return;
+            }
+
+            if (ag.Status == StatusAgendamento.Concluido)
+                throw new ApiException(StatusCodes.Status409Conflict, "Atendimento concluído não pode ser cancelado.");
+
+            // Pendente
+            if (papel == PapelUsuario.Cliente)
+            {
+                var restante = ag.InicioUtc - clock.GetUtcNow();
+                if (restante < AntecedenciaCancelamentoCliente)
+                    throw new ApiException(StatusCodes.Status403Forbidden, "Cancelamento pelo cliente só é permitido com pelo menos 2 horas de antecedência.");
+            }
+            else if (papel != PapelUsuario.Barbeiro)
+            {
+                throw new ApiException(StatusCodes.Status403Forbidden, "Sem permissão para cancelar.");
+            }
+
+            ag.Status = StatusAgendamento.Cancelado;
+            ag.AtualizadoEm = clock.GetUtcNow();
             await db.SaveChangesAsync();
             await tx.CommitAsync();
         }
-        catch (DbUpdateConcurrencyException)
+        catch (ApiException)
         {
-            throw new ApiException(StatusCodes.Status409Conflict, "O agendamento foi alterado por outra operação. Tente novamente.");
+            throw;
+        }
+        catch (Exception ex) when (ex is DbUpdateConcurrencyException || IsConcurrencyConflict(ex))
+        {
+            db.ChangeTracker.Clear();
+            try { await tx.RollbackAsync(); } catch { /* já encerrada */ }
+
+            var atual = await db.Agendamentos.AsNoTracking().SingleOrDefaultAsync(a => a.Id == agendamentoId);
+            if (atual is null || !TemAcesso(atual, usuarioId, papel))
+                throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
+            if (atual.Status == StatusAgendamento.Cancelado)
+                return;
+            throw new ApiException(StatusCodes.Status409Conflict, "Atendimento concluído não pode ser cancelado.");
         }
     }
 
@@ -296,38 +308,72 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens, TimeP
         var novo = request.Status == "Concluido" ? StatusAgendamento.Concluido : StatusAgendamento.Cancelado;
 
         await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
-        var ag = await db.Agendamentos.SingleOrDefaultAsync(a => a.Id == agendamentoId)
-            ?? throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
-
-        if (ag.Status == StatusAgendamento.Concluido)
-            throw new ApiException(StatusCodes.Status409Conflict, "Atendimento concluído não pode ser alterado.");
-
-        if (ag.Status == StatusAgendamento.Cancelado && novo == StatusAgendamento.Cancelado)
-        {
-            await tx.CommitAsync();
-            return;
-        }
-
-        if (ag.Status == StatusAgendamento.Cancelado && novo == StatusAgendamento.Concluido)
-            throw new ApiException(StatusCodes.Status409Conflict, "Reserva cancelada não pode ser concluída.");
-
-        if (ag.Status != StatusAgendamento.Pendente)
-            throw new ApiException(StatusCodes.Status409Conflict, "Somente reservas pendentes podem mudar de status.");
-
-        ag.Status = novo;
-        ag.AtualizadoEm = clock.GetUtcNow();
         try
         {
+            var ag = await CarregarAgendamentoParaAtualizacao(agendamentoId)
+                ?? throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
+
+            if (ag.Status == StatusAgendamento.Concluido)
+                throw new ApiException(StatusCodes.Status409Conflict, "Atendimento concluído não pode ser alterado.");
+
+            if (ag.Status == StatusAgendamento.Cancelado && novo == StatusAgendamento.Cancelado)
+            {
+                await tx.CommitAsync();
+                return;
+            }
+
+            if (ag.Status == StatusAgendamento.Cancelado && novo == StatusAgendamento.Concluido)
+                throw new ApiException(StatusCodes.Status409Conflict, "Reserva cancelada não pode ser concluída.");
+
+            if (ag.Status != StatusAgendamento.Pendente)
+                throw new ApiException(StatusCodes.Status409Conflict, "Somente reservas pendentes podem mudar de status.");
+
+            ag.Status = novo;
+            ag.AtualizadoEm = clock.GetUtcNow();
             await db.SaveChangesAsync();
             await tx.CommitAsync();
         }
-        catch (DbUpdateConcurrencyException)
+        catch (ApiException)
         {
+            throw;
+        }
+        catch (Exception ex) when (ex is DbUpdateConcurrencyException || IsConcurrencyConflict(ex))
+        {
+            db.ChangeTracker.Clear();
+            try { await tx.RollbackAsync(); } catch { /* já encerrada */ }
+
+            var atual = await db.Agendamentos.AsNoTracking().SingleOrDefaultAsync(a => a.Id == agendamentoId)
+                ?? throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
+            if (atual.Status == StatusAgendamento.Concluido && novo == StatusAgendamento.Concluido)
+                throw new ApiException(StatusCodes.Status409Conflict, "Atendimento concluído não pode ser alterado.");
+            if (atual.Status == StatusAgendamento.Cancelado && novo == StatusAgendamento.Concluido)
+                throw new ApiException(StatusCodes.Status409Conflict, "Reserva cancelada não pode ser concluída.");
             throw new ApiException(StatusCodes.Status409Conflict, "O agendamento foi alterado por outra operação. Tente novamente.");
         }
     }
 
-    private static bool IsConcurrencyConflict(Exception ex)
+    /// <summary>Bloqueia a linha (FOR UPDATE) para serializar concluir vs cancelar na mesma reserva.</summary>
+    private async Task<Agendamento?> CarregarAgendamentoParaAtualizacao(Guid agendamentoId)
+    {
+        var connection = db.Database.GetDbConnection();
+        if (connection.State != System.Data.ConnectionState.Open)
+            await db.Database.OpenConnectionAsync();
+
+        await using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
+            cmd.CommandText = """SELECT 1 FROM agendamentos WHERE "Id" = @id FOR UPDATE""";
+            var p = cmd.CreateParameter();
+            p.ParameterName = "id";
+            p.Value = agendamentoId;
+            cmd.Parameters.Add(p);
+            await cmd.ExecuteScalarAsync();
+        }
+
+        return await db.Agendamentos.SingleOrDefaultAsync(a => a.Id == agendamentoId);
+    }
+
+    public static bool IsConcurrencyConflict(Exception ex)
     {
         for (var cur = ex; cur is not null; cur = cur.InnerException)
         {

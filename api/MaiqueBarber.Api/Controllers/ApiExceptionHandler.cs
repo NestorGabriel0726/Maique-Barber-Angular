@@ -4,22 +4,41 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MaiqueBarber.Api.Controllers;
 
-public sealed class ApiExceptionHandler : IExceptionHandler
+public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        if (exception is not ApiException api)
-            return false;
-
-        var problem = new ProblemDetails
+        if (exception is ApiException api)
         {
-            Status = api.Status,
-            Title = api.Message,
-            Detail = api.Message
-        };
-        problem.Extensions["mensagem"] = api.Message;
-        httpContext.Response.StatusCode = api.Status;
-        await httpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
-        return true;
+            var problem = new ProblemDetails
+            {
+                Status = api.Status,
+                Title = api.Message,
+                Detail = api.Message
+            };
+            problem.Extensions["mensagem"] = api.Message;
+            httpContext.Response.StatusCode = api.Status;
+            await httpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
+            return true;
+        }
+
+        // Conflito de serialização/concorrência que escapou do serviço → 409 (não 500).
+        if (BarberService.IsConcurrencyConflict(exception))
+        {
+            logger.LogWarning(exception, "Conflito de concorrência na API.");
+            var problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "O agendamento foi alterado por outra operação. Tente novamente.",
+                Detail = "O agendamento foi alterado por outra operação. Tente novamente."
+            };
+            problem.Extensions["mensagem"] = problem.Detail;
+            httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
+            await httpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
+            return true;
+        }
+
+        logger.LogError(exception, "Erro não tratado na API.");
+        return false;
     }
 }
