@@ -1,5 +1,0 @@
-
-h2 { margin-block: 10px 14px; }
-.mo-wh__text { max-width: 21ch; font: 500 clamp(1.7rem, 3.2vw, 3.4rem)/1.13 var(--mb-display); margin-bottom: 18px; }
-.mb-sobre img { width: 100%; display: block; height: auto; aspect-ratio: 4/5; object-fit: cover; }
-@media (max-width: 760px) { .mb-sobre img { height: auto; aspect-ratio: 4/3; } }

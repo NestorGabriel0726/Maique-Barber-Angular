@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="MaiqueBarber.Api.Tests/MaiqueBarber.Api.Tests.csproj" />
-  <Project Path="MaiqueBarber.Api/MaiqueBarber.Api.csproj" />
-</Solution>
