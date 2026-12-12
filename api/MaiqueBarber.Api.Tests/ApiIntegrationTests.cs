@@ -13,6 +13,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
+// PreferWinner gate vive neste assembly de testes.
+
 namespace MaiqueBarber.Api.Tests;
 
 public sealed class ApiIntegrationTests : IClassFixture<ApiFactory>
@@ -282,118 +284,98 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Concorrencia_ConcluirVsCancelar_CobreAmbosDesfechos_SemSleep()
+    public async Task Concorrencia_QuandoConcluirVence_DeleteRetorna409_EStatusConcluido()
     {
-        var clock = _factory.Clock;
-        clock.SetUtcNow(new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero));
+        var resultado = await DispararCorridaConcluirVsCancelar(preferirVencedor: "concluir");
+        Assert.Equal(HttpStatusCode.NoContent, resultado.StatusConcluir);
+        Assert.Equal(HttpStatusCode.Conflict, resultado.StatusCancelar);
+        Assert.Equal(StatusAgendamento.Concluido, resultado.StatusNoBanco);
+        Assert.Equal(1, resultado.QuantidadeNoBanco);
+        Assert.Contains(resultado.HistoricoCliente, h => h.Id == resultado.AgendamentoId && h.Status == "Concluído");
 
-        var viuConcluirVencer = false;
-        var viuCancelarVencer = false;
-
-        // Várias corridas reais em conexões independentes (sem Thread.Sleep) até observar os dois vencedores.
-        for (var tentativa = 0; tentativa < 80 && !(viuConcluirVencer && viuCancelarVencer); tentativa++)
-        {
-            var resultado = await DispararCorridaConcluirVsCancelar(tentativa);
-            if (resultado.Vencedor == VencedorCorrida.Concluir)
-            {
-                viuConcluirVencer = true;
-                Assert.Equal(HttpStatusCode.NoContent, resultado.StatusConcluir);
-                Assert.Equal(HttpStatusCode.Conflict, resultado.StatusCancelar);
-                Assert.Equal(StatusAgendamento.Concluido, resultado.StatusNoBanco);
-
-                // DELETE após concluir continua 409
-                var del = await resultado.Cliente.DeleteAsync($"/api/agendamentos/{resultado.AgendamentoId}");
-                Assert.Equal(HttpStatusCode.Conflict, del.StatusCode);
-            }
-            else
-            {
-                viuCancelarVencer = true;
-                Assert.Equal(HttpStatusCode.NoContent, resultado.StatusCancelar);
-                Assert.Equal(HttpStatusCode.Conflict, resultado.StatusConcluir);
-                Assert.Equal(StatusAgendamento.Cancelado, resultado.StatusNoBanco);
-
-                // DELETE idempotente
-                var del = await resultado.Cliente.DeleteAsync($"/api/agendamentos/{resultado.AgendamentoId}");
-                Assert.Equal(HttpStatusCode.NoContent, del.StatusCode);
-            }
-
-            Assert.Equal(1, resultado.QuantidadeNoBanco);
-            Assert.Contains(resultado.HistoricoCliente, h => h.Id == resultado.AgendamentoId);
-        }
-
-        Assert.True(viuConcluirVencer, "Não observou o desfecho em que concluir vence a corrida.");
-        Assert.True(viuCancelarVencer, "Não observou o desfecho em que cancelar vence a corrida.");
+        var del = await resultado.Cliente.DeleteAsync($"/api/agendamentos/{resultado.AgendamentoId}");
+        Assert.Equal(HttpStatusCode.Conflict, del.StatusCode);
     }
 
-    private async Task<ResultadoCorrida> DispararCorridaConcluirVsCancelar(int tentativa)
+    [Fact]
+    public async Task Concorrencia_QuandoCancelarVence_ConcluirRetorna409_DeleteIdempotente204()
     {
-        var clock = _factory.Clock;
-        // Mais de 2h de antecedência; horários distintos por tentativa para não colidir entre corridas.
-        clock.SetUtcNow(new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero));
+        var resultado = await DispararCorridaConcluirVsCancelar(preferirVencedor: "cancelar");
+        Assert.Equal(HttpStatusCode.NoContent, resultado.StatusCancelar);
+        Assert.Equal(HttpStatusCode.Conflict, resultado.StatusConcluir);
+        Assert.Equal(StatusAgendamento.Cancelado, resultado.StatusNoBanco);
+        Assert.Equal(1, resultado.QuantidadeNoBanco);
+        Assert.Contains(resultado.HistoricoCliente, h => h.Id == resultado.AgendamentoId && h.Status == "Cancelado");
 
-        var cliente = await ClienteAutenticado();
-        var barbeiro = _factory.CreateClient();
-        barbeiro.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", await LoginBarbeiroToken());
-
-        var servicos = await ListarServicos(cliente);
-        var servicoId = servicos.First(s => s.DuracaoMinutos == 30).Id;
-        var (dia, horario) = await ProximoSlotLivre(cliente, servicoId);
-
-        var criar = await cliente.PostAsJsonAsync("/api/agendamentos", new
-        {
-            servicoId,
-            data = dia,
-            horario,
-            telefoneContato = "(71) 90000-6000"
-        });
-        Assert.Equal(HttpStatusCode.Created, criar.StatusCode);
-        var ag = await criar.Content.ReadFromJsonAsync<AgendamentoDto>(JsonOpts);
-        Assert.NotNull(ag);
-
-        // Relógio fixo com >2h antes do início (já está); dispara as duas requisições juntas.
-        var cancelarTask = cliente.DeleteAsync($"/api/agendamentos/{ag!.Id}");
-        var concluirTask = barbeiro.PatchAsJsonAsync(
-            $"/api/barbeiro/agendamentos/{ag.Id}/status",
-            new { status = "Concluido" });
-
-        await Task.WhenAll(cancelarTask, concluirTask);
-        var statusCancelar = cancelarTask.Result.StatusCode;
-        var statusConcluir = concluirTask.Result.StatusCode;
-
-        Assert.True(
-            (statusCancelar == HttpStatusCode.NoContent && statusConcluir == HttpStatusCode.Conflict)
-            || (statusConcluir == HttpStatusCode.NoContent && statusCancelar == HttpStatusCode.Conflict),
-            $"Esperado exatamente um vencedor. Cancelar={statusCancelar}, Concluir={statusConcluir}");
+        var del = await resultado.Cliente.DeleteAsync($"/api/agendamentos/{resultado.AgendamentoId}");
+        Assert.Equal(HttpStatusCode.NoContent, del.StatusCode);
 
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BarberDbContext>();
-        var noBanco = await db.Agendamentos.AsNoTracking().Where(a => a.Id == ag.Id).ToListAsync();
-        Assert.Single(noBanco);
-        var statusDb = noBanco[0].Status;
-
-        if (statusConcluir == HttpStatusCode.NoContent)
-            Assert.Equal(StatusAgendamento.Concluido, statusDb);
-        else
-            Assert.Equal(StatusAgendamento.Cancelado, statusDb);
-
-        var historico = await cliente.GetFromJsonAsync<List<AgendamentoDto>>("/api/agendamentos", JsonOpts);
-
-        return new ResultadoCorrida(
-            statusConcluir == HttpStatusCode.NoContent ? VencedorCorrida.Concluir : VencedorCorrida.Cancelar,
-            ag.Id,
-            statusConcluir,
-            statusCancelar,
-            statusDb,
-            noBanco.Count,
-            historico!,
-            cliente);
+        Assert.Equal(1, await db.Agendamentos.CountAsync(a => a.Id == resultado.AgendamentoId));
+        Assert.Equal(StatusAgendamento.Cancelado,
+            (await db.Agendamentos.AsNoTracking().SingleAsync(a => a.Id == resultado.AgendamentoId)).Status);
     }
 
-    private enum VencedorCorrida { Concluir, Cancelar }
+    private async Task<ResultadoCorrida> DispararCorridaConcluirVsCancelar(string preferirVencedor)
+    {
+        _factory.LockGate.Prefer(preferirVencedor);
+        try
+        {
+            _factory.Clock.SetUtcNow(new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero));
+
+            var cliente = await ClienteAutenticado();
+            var barbeiro = _factory.CreateClient();
+            barbeiro.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", await LoginBarbeiroToken());
+
+            var servicos = await ListarServicos(cliente);
+            var servicoId = servicos.First(s => s.DuracaoMinutos == 30).Id;
+            var (dia, horario) = await ProximoSlotLivre(cliente, servicoId);
+
+            var criar = await cliente.PostAsJsonAsync("/api/agendamentos", new
+            {
+                servicoId,
+                data = dia,
+                horario,
+                telefoneContato = "(71) 90000-6000"
+            });
+            Assert.Equal(HttpStatusCode.Created, criar.StatusCode);
+            var ag = await criar.Content.ReadFromJsonAsync<AgendamentoDto>(JsonOpts);
+            Assert.NotNull(ag);
+
+            // Ambas as requisições partem juntas (conexões HTTP independentes), sem Thread.Sleep.
+            var cancelarTask = cliente.DeleteAsync($"/api/agendamentos/{ag!.Id}");
+            var concluirTask = barbeiro.PatchAsJsonAsync(
+                $"/api/barbeiro/agendamentos/{ag.Id}/status",
+                new { status = "Concluido" });
+            await Task.WhenAll(cancelarTask, concluirTask);
+
+            var statusCancelar = cancelarTask.Result.StatusCode;
+            var statusConcluir = concluirTask.Result.StatusCode;
+
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<BarberDbContext>();
+            var noBanco = await db.Agendamentos.AsNoTracking().Where(a => a.Id == ag.Id).ToListAsync();
+            Assert.Single(noBanco);
+            var historico = await cliente.GetFromJsonAsync<List<AgendamentoDto>>("/api/agendamentos", JsonOpts);
+
+            return new ResultadoCorrida(
+                ag.Id,
+                statusConcluir,
+                statusCancelar,
+                noBanco[0].Status,
+                noBanco.Count,
+                historico!,
+                cliente);
+        }
+        finally
+        {
+            _factory.LockGate.Clear();
+        }
+    }
 
     private sealed record ResultadoCorrida(
-        VencedorCorrida Vencedor,
         Guid AgendamentoId,
         HttpStatusCode StatusConcluir,
         HttpStatusCode StatusCancelar,
@@ -539,11 +521,45 @@ public sealed class ControllableTimeProvider(DateTimeOffset start) : TimeProvide
     public void SetUtcNow(DateTimeOffset value) => _utcNow = value;
 }
 
+/// <summary>
+/// Ordena quem adquire o FOR UPDATE primeiro sem Thread.Sleep:
+/// o perdedor espera o vencedor sinalizar AfterAcquire (ambos os HTTP já estão em voo).
+/// </summary>
+public sealed class PreferWinnerLockGate : IAgendamentoLockGate
+{
+    private string? _prefer;
+    private TaskCompletionSource _winnerAcquired =
+        new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public void Prefer(string winner)
+    {
+        _prefer = winner;
+        _winnerAcquired = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
+    public void Clear() => _prefer = null;
+
+    public async Task BeforeAcquireAsync(string operacao, Guid agendamentoId, CancellationToken cancellationToken = default)
+    {
+        if (_prefer is null || operacao == _prefer)
+            return;
+        await _winnerAcquired.Task.WaitAsync(cancellationToken);
+    }
+
+    public Task AfterAcquireAsync(string operacao, Guid agendamentoId, CancellationToken cancellationToken = default)
+    {
+        if (_prefer is not null && operacao == _prefer)
+            _winnerAcquired.TrySetResult();
+        return Task.CompletedTask;
+    }
+}
+
 public class ApiFactory : WebApplicationFactory<Program>
 {
     private readonly string _dbName = $"maique_test_{Guid.NewGuid():N}";
     protected virtual bool DemoEnabled => true;
     public ControllableTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 12, 12, 0, 0, TimeSpan.Zero));
+    public PreferWinnerLockGate LockGate { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -572,6 +588,9 @@ public class ApiFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
+
+            services.RemoveAll<IAgendamentoLockGate>();
+            services.AddSingleton<IAgendamentoLockGate>(LockGate);
         });
     }
 

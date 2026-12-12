@@ -36,6 +36,7 @@ builder.Services.AddDbContext<BarberDbContext>(options =>
 });
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IAgendamentoLockGate, NoopAgendamentoLockGate>();
 builder.Services.AddScoped<BarberService>();
 builder.Services.AddSingleton<TokenService>();
 

@@ -6,7 +6,11 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace MaiqueBarber.Api.Services;
 
-public sealed class BarberService(BarberDbContext db, TokenService tokens, TimeProvider clock)
+public sealed class BarberService(
+    BarberDbContext db,
+    TokenService tokens,
+    TimeProvider clock,
+    IAgendamentoLockGate lockGate)
 {
     private static readonly PasswordHasher<Usuario> Hasher = new();
     private const int GradeMinutos = 30;
@@ -225,7 +229,7 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens, TimeP
         await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         try
         {
-            var ag = await CarregarAgendamentoParaAtualizacao(agendamentoId);
+            var ag = await CarregarAgendamentoParaAtualizacao(agendamentoId, "cancelar");
             if (ag is null || !TemAcesso(ag, usuarioId, papel))
                 throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
 
@@ -310,7 +314,7 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens, TimeP
         await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         try
         {
-            var ag = await CarregarAgendamentoParaAtualizacao(agendamentoId)
+            var ag = await CarregarAgendamentoParaAtualizacao(agendamentoId, "concluir")
                 ?? throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
 
             if (ag.Status == StatusAgendamento.Concluido)
@@ -353,8 +357,10 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens, TimeP
     }
 
     /// <summary>Bloqueia a linha (FOR UPDATE) para serializar concluir vs cancelar na mesma reserva.</summary>
-    private async Task<Agendamento?> CarregarAgendamentoParaAtualizacao(Guid agendamentoId)
+    private async Task<Agendamento?> CarregarAgendamentoParaAtualizacao(Guid agendamentoId, string operacao)
     {
+        await lockGate.BeforeAcquireAsync(operacao, agendamentoId);
+
         var connection = db.Database.GetDbConnection();
         if (connection.State != System.Data.ConnectionState.Open)
             await db.Database.OpenConnectionAsync();
@@ -370,6 +376,7 @@ public sealed class BarberService(BarberDbContext db, TokenService tokens, TimeP
             await cmd.ExecuteScalarAsync();
         }
 
+        await lockGate.AfterAcquireAsync(operacao, agendamentoId);
         return await db.Agendamentos.SingleOrDefaultAsync(a => a.Id == agendamentoId);
     }
 
