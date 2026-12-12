@@ -1,7 +1,8 @@
-import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef, ElementRef, inject } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ModalDirective } from '../../core/modal.directive';
 import { AuthService } from '../auth.service';
 
 type TelaAtiva = 'login' | 'cadastro';
@@ -10,11 +11,12 @@ type TipoModal = 'lgpd' | 'termos' | null;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ModalDirective],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
 export class Login implements OnInit {
+  private readonly host = inject(ElementRef<HTMLElement>).nativeElement;
   estadoTela: TelaAtiva = 'login';
   modalAtivo: TipoModal = null;
   isLightMode = false;
@@ -100,7 +102,10 @@ export class Login implements OnInit {
     this.limparErros();
     if (!this.loginData.usuario) this.errosCampo['usuario'] = 'Informe o e-mail.';
     if (!this.loginData.senha) this.errosCampo['senha'] = 'Informe a senha.';
-    if (Object.keys(this.errosCampo).length) return;
+    if (Object.keys(this.errosCampo).length) {
+      this.focarPrimeiroErro();
+      return;
+    }
 
     this.carregando = true;
     this.authService.login(this.loginData.usuario, this.loginData.senha).subscribe({
@@ -132,7 +137,10 @@ export class Login implements OnInit {
     if (!this.cadastroData.aceitouTermos) {
       this.errosCampo['termos'] = 'Aceite os termos para continuar.';
     }
-    if (Object.keys(this.errosCampo).length) return;
+    if (Object.keys(this.errosCampo).length) {
+      this.focarPrimeiroErro();
+      return;
+    }
 
     this.carregando = true;
     this.authService.cadastrar({
@@ -174,6 +182,12 @@ export class Login implements OnInit {
       confirmarSenha: '',
       aceitouTermos: false
     };
+  }
+
+  private focarPrimeiroErro(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.cdr.detectChanges();
+    (this.host as HTMLElement).querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }
 
   private limparErros() {

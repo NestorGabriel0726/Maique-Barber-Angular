@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url('/fonts/hanken-grotesk.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Newsreader'; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url('/fonts/newsreader.woff2') format('woff2');
+}
 /* Paleta extraída da marca. A interface usa um azul de ação distinto do azul do logotipo. */
 :root {
   --mb-navy: #02143c;
@@ -17,17 +25,9 @@
   --mb-focus: #8ebdff;
   --font-display: var(--mb-display);
   --font-text: var(--mb-sans);
-  --ink: var(--mb-ink);
-  --bg: var(--mb-bg);
   --t-h2: clamp(2.55rem, 4.5vw, 4.85rem);
   --display-weight: 500;
   --display-tracking: -.035em;
-  --accent: var(--mb-link);
-  --muted: var(--mb-muted);
-  --primaria: var(--mb-link);
-  --escura: var(--mb-bg);
-  --cinza-card: var(--mb-surface);
-  --texto: var(--mb-ink);
   --transicao: color .18s ease, background-color .18s ease, transform .18s ease, border-color .18s ease;
   color-scheme: dark;
 }
@@ -43,6 +43,50 @@ body.light-mode {
   --mb-focus: #214a85;
   color-scheme: light;
 }
+body {
+  --ink: var(--mb-ink);
+  --bg: var(--mb-bg);
+  --accent: var(--mb-link);
+  --muted: var(--mb-muted);
+  --primaria: var(--mb-link);
+  --escura: var(--mb-bg);
+  --cinza-card: var(--mb-surface);
+  --texto: var(--mb-ink);
+  --mb-success: #9be9ba;
+  --mb-warning: #ffdf93;
+  --mb-danger: #ffc0ba;
+  --mb-success-surface: #183b3a;
+  --mb-warning-surface: #3d3229;
+  --mb-danger-surface: #422938;
+}
+body.light-mode {
+  --mb-success: #165b39;
+  --mb-warning: #684500;
+  --mb-danger: #8c2d29;
+  --mb-success-surface: #e1f2e8;
+  --mb-warning-surface: #f8edd0;
+  --mb-danger-surface: #fae4e1;
+}
+.mb-modal {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  color: var(--mb-ink);
+  background: var(--mb-bg);
+  border: 1px solid var(--mb-line);
+}
+.mb-modal::backdrop { background: rgb(2 20 60 / .68); }
+.mb-modal-form { margin: 0; }
+.mb-modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+.mb-modal-actions button { min-height: 44px; }
+.mb-dialog-body { padding: clamp(22px, 5vw, 38px); }
+.mb-dialog-body h2 { font: 500 clamp(1.9rem, 4vw, 2.6rem)/1.08 var(--mb-display); margin: 0 0 12px; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--mb-header) + 12px); }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font: 400 1rem/1.55 var(--mb-sans); background: var(--mb-bg); color: var(--mb-ink); }
@@ -50,6 +94,7 @@ button, input, textarea, select { font: inherit; }
 a { color: var(--mb-link); text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: 2px; }
 button:not(:disabled) { cursor: pointer; }
+button, a { touch-action: manipulation; }
 :where(a, button, input, select, textarea):focus-visible { outline: 3px solid var(--mb-focus); outline-offset: 3px; }
 :where(h1,h2,h3,p) { overflow-wrap: break-word; }
 .wrap { width: min(1200px, calc(100% - 2 * var(--mb-gutter))); margin-inline: auto; }
@@ -79,6 +124,50 @@ button:not(:disabled) { cursor: pointer; }
   @keyframes mb-enter { from { opacity: .5; transform: translateY(9px); } to { opacity: 1; transform: none; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  body {
+  --ink: var(--mb-ink);
+  --bg: var(--mb-bg);
+  --accent: var(--mb-link);
+  --muted: var(--mb-muted);
+  --primaria: var(--mb-link);
+  --escura: var(--mb-bg);
+  --cinza-card: var(--mb-surface);
+  --texto: var(--mb-ink);
+  --mb-success: #9be9ba;
+  --mb-warning: #ffdf93;
+  --mb-danger: #ffc0ba;
+  --mb-success-surface: #183b3a;
+  --mb-warning-surface: #3d3229;
+  --mb-danger-surface: #422938;
+}
+body.light-mode {
+  --mb-success: #165b39;
+  --mb-warning: #684500;
+  --mb-danger: #8c2d29;
+  --mb-success-surface: #e1f2e8;
+  --mb-warning-surface: #f8edd0;
+  --mb-danger-surface: #fae4e1;
+}
+.mb-modal {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  color: var(--mb-ink);
+  background: var(--mb-bg);
+  border: 1px solid var(--mb-line);
+}
+.mb-modal::backdrop { background: rgb(2 20 60 / .68); }
+.mb-modal-form { margin: 0; }
+.mb-modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+.mb-modal-actions button { min-height: 44px; }
+.mb-dialog-body { padding: clamp(22px, 5vw, 38px); }
+.mb-dialog-body h2 { font: 500 clamp(1.9rem, 4vw, 2.6rem)/1.08 var(--mb-display); margin: 0 0 12px; }
+html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

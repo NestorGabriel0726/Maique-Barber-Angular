@@ -10,5 +10,5 @@
 .servico-meta { display: grid; gap: 4px; text-align: right; white-space: nowrap; }
 .preco { font-weight: 700; }
 .duracao { color: var(--mb-muted); }
-.mb-menu-foto img { display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; }
-@media (max-width: 760px) { .mb-menu-grid { grid-template-columns: 1fr; } .mb-menu-foto img { aspect-ratio: 4/3; } }
+.mb-menu-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; }
+@media (max-width: 760px) { .mb-menu-grid { grid-template-columns: 1fr; } .mb-menu-foto img { height: auto; aspect-ratio: 4/3; } }

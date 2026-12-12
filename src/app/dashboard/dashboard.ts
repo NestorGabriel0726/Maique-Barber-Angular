@@ -3,20 +3,24 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../login/auth.service';
+import { ModalDirective } from '../core/modal.directive';
+import { hojeNaBarbearia } from '../core/data-civil';
 import { AgendaService } from '../core/agenda.service';
 import { AgendamentoResponse } from '../core/api.models';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ModalDirective],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
 export class DashboardComponent implements OnInit {
   isLightMode = false;
   barbeiroNome = 'Maique';
-  dataFiltro = new Date().toISOString().split('T')[0];
+  dataFiltro = hojeNaBarbearia();
+  cancelamentoPendente: AgendamentoResponse | null = null;
+  atualizandoStatus = false;
   agendamentos: AgendamentoResponse[] = [];
   carregando = false;
   erro = '';
@@ -86,10 +90,22 @@ export class DashboardComponent implements OnInit {
     }
   }
 
+  confirmarCancelamento(resultado: string) {
+    const reserva = this.cancelamentoPendente;
+    this.cancelamentoPendente = null;
+    if (resultado === 'cancelar-reserva' && reserva) this.atualizarStatus(reserva.id, 'Cancelado');
+  }
+
   atualizarStatus(id: string, status: 'Concluido' | 'Cancelado') {
+    if (this.atualizandoStatus) return;
+    this.atualizandoStatus = true;
     this.agendaService.atualizarStatus(id, status).subscribe({
-      next: () => this.carregarAgenda(),
+      next: () => {
+        this.atualizandoStatus = false;
+        this.carregarAgenda();
+      },
       error: (err) => {
+        this.atualizandoStatus = false;
         this.erro = err?.error?.mensagem || 'Não foi possível atualizar o status.';
         this.cdr.detectChanges();
       }

@@ -1,5 +1,5 @@
 .mb-galeria { background: var(--mb-surface); }
 h2 { margin: 8px 0 clamp(24px, 5vw, 52px); }
 .galeria-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 2vw, 24px); }
-.galeria-grid > * { display: block; width: 100%; aspect-ratio: 3/4; object-fit: cover; background: var(--mb-navy); }
+.galeria-grid > * { display: block; width: 100%; height: auto; aspect-ratio: 3/4; object-fit: cover; background: var(--mb-navy); }
 @media (max-width: 760px) { .galeria-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

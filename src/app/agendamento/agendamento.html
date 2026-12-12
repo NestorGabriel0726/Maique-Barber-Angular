@@ -1,11 +1,14 @@
 <div class="agendamento-secao" [class.light-mode]="isLightMode">
   <header class="agendamento-header">
-    <button type="button" class="mb-app-marca btn-retornar" (click)="retornarAoSite()" aria-label="Maique Barber, voltar ao site">
+    <button type="button" class="mb-app-marca btn-retornar" (click)="retornarAoSite()">
       <img src="imgs/maique-barber-logo.jpg" alt="" width="48" height="48">
       <span><strong>Maique Barber</strong><span>Voltar ao site</span></span>
     </button>
-    <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema">
-      <i class="fa-solid" [ngClass]="isLightMode ? 'fa-moon' : 'fa-sun'"></i>
+    <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema" [attr.aria-pressed]="!isLightMode">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path *ngIf="isLightMode" d="M20.9 13.4A9 9 0 0 1 10.6 3.1 9 9 0 1 0 20.9 13.4Z"/>
+      <g *ngIf="!isLightMode"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g>
+    </svg>
     </button>
   </header>
 
@@ -14,11 +17,11 @@
 
     <div class="grade-agendamento">
       <section class="card-painel" id="form-agendamento">
-        <h2 class="titulo-secao"><i class="fa-regular fa-calendar-plus"></i> Novo agendamento</h2>
+        <h1 class="titulo-secao">Novo agendamento</h1>
 
         <form (submit)="salvarAgendamento(); $event.preventDefault()">
           <div class="campo-grupo">
-            <label>Cliente</label>
+            <span class="rotulo-campo">Cliente</span>
             <div class="perfil-linha">
               <div class="input-desabilitado" *ngIf="!editandoPerfil">
                 <i class="fa-regular fa-user"></i>
@@ -58,7 +61,7 @@
           <div class="campo-grupo">
             <label for="servico">Serviço</label>
             <select id="servico" name="servico" (change)="aoSelecionarServicoId($event)" [value]="servicoSelecionado?.id || ''" required>
-              <option value="" disabled selected>Selecione um serviço...</option>
+              <option value="" disabled selected>Selecione um serviço…</option>
               <option *ngFor="let s of servicos" [value]="s.id">
                 {{ s.nome }} — {{ s.duracaoMinutos }} min — {{ s.preco | currency:'BRL':'symbol':'1.2-2' }}
               </option>
@@ -71,11 +74,11 @@
           </div>
 
           <div class="campo-grupo">
-            <label>Dia</label>
-            <div class="calendario-custom">
+            <span class="rotulo-campo" id="rotulo-dia">Dia</span>
+            <div class="calendario-custom" role="group" aria-labelledby="rotulo-dia">
               <div class="calendario-header">
                 <button type="button" (click)="mudarMes(-1)" aria-label="Mês anterior">&lt;</button>
-                <span>{{ meses[mesExibido] }} {{ anoExibido }}</span>
+                <span aria-live="polite">{{ meses[mesExibido] }} {{ anoExibido }}</span>
                 <button type="button" (click)="mudarMes(1)" aria-label="Próximo mês">&gt;</button>
               </div>
               <div class="calendario-dias-semana">
@@ -87,6 +90,8 @@
                   *ngFor="let d of diasDoMes"
                   [class.outro-mes]="d.isOutroMes"
                   [class.selecionado]="dataSelecionada === d.dataString"
+                  [attr.aria-pressed]="dataSelecionada === d.dataString"
+                  [attr.aria-label]="rotuloDataCivil(d.dataString)"
                   [class.passado]="d.isPassado"
                   [disabled]="d.isPassado"
                   (click)="selecionarData(d.dataString, d.isPassado)">
@@ -97,14 +102,15 @@
           </div>
 
           <div class="campo-grupo" *ngIf="dataSelecionada && servicoSelecionado">
-            <label>Horários disponíveis</label>
-            <p class="estado-lista" *ngIf="carregandoHorarios">Carregando horários...</p>
-            <p class="estado-lista" *ngIf="!carregandoHorarios && horariosDisponiveis.length === 0">Nenhum horário livre neste dia para a duração do serviço.</p>
-            <div class="grade-horarios" *ngIf="!carregandoHorarios">
+            <span class="rotulo-campo" id="rotulo-horarios">Horários disponíveis</span>
+            <p class="estado-lista" role="status" aria-atomic="true">
+              {{ carregandoHorarios ? 'Carregando horários…' : (horariosDisponiveis.length === 0 ? 'Nenhum horário livre neste dia para a duração do serviço.' : horariosDisponiveis.length + ' horário(s) disponível(is).') }}
+            </p>
+            <div class="grade-horarios" role="group" aria-labelledby="rotulo-horarios" *ngIf="!carregandoHorarios">
               <button
                 type="button"
                 *ngFor="let h of horariosDisponiveis"
-                [class.ativo]="horarioSelecionado === h"
+                [class.ativo]="horarioSelecionado === h" [attr.aria-pressed]="horarioSelecionado === h"
                 (click)="selecionarHorario(h)">
                 {{ h }}
               </button>
@@ -121,13 +127,13 @@
             type="submit"
             class="btn-confirmar-agendar"
             [disabled]="carregando || !servicoSelecionado || !dataSelecionada || !horarioSelecionado">
-            {{ carregando ? 'Reservando...' : 'Confirmar reserva' }}
+            {{ carregando ? 'Reservando…' : 'Confirmar reserva' }}
           </button>
         </form>
       </section>
 
       <section class="card-painel">
-        <h2 class="titulo-secao"><i class="fa-solid fa-clock-rotate-left"></i> Meus agendamentos</h2>
+        <h2 class="titulo-secao" id="meus-agendamentos" tabindex="-1">Meus agendamentos</h2>
 
         <div class="historico-lista" *ngIf="historicoAgendamentos.length > 0; else semHistorico">
           <div class="card-historico" *ngFor="let ag of historicoAgendamentos">
@@ -155,10 +161,9 @@
     </div>
   </main>
 
-  <div class="modal-overlay" *ngIf="mostrarModalConfirmacao" (click)="fecharModal()">
-    <div class="modal-conteudo animated scaleIn" (click)="$event.stopPropagation()">
-      <div class="sucesso-icone-wrapper"><i class="fa-regular fa-circle-check"></i></div>
-      <h3 class="modal-titulo-sucesso">Reserva confirmada</h3>
+  <dialog #reservaDialog class="mb-modal" mbModal *ngIf="mostrarModalConfirmacao" aria-labelledby="reserva-confirmada" (close)="fecharModal(reservaDialog.returnValue)">
+    <div class="mb-dialog-body">
+      <h2 id="reserva-confirmada">Reserva confirmada</h2>
       <div class="modal-corpo-confirmacao">
         <p>Olá <strong>{{ ultimoAgendamentoCriado?.clienteNome }}</strong>, sua vaga foi registrada.</p>
         <div class="resumo-dados">
@@ -169,9 +174,9 @@
         </div>
         <p class="aviso-modal">Cancelamentos pelo cliente exigem pelo menos 2h de antecedência.</p>
       </div>
-      <div class="modal-footer-sucesso">
-        <button class="btn-principal" (click)="fecharModal()">Ver na minha agenda</button>
-      </div>
+      <form method="dialog" class="mb-modal-form mb-modal-actions">
+        <button class="mb-btn" value="agenda" autofocus>Ver na minha agenda</button>
+      </form>
     </div>
-  </div>
+  </dialog>
 </div>

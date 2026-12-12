@@ -3,17 +3,20 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../login/auth.service';
+import { ModalDirective } from '../core/modal.directive';
+import { hojeNaBarbearia, rotuloDataCivil } from '../core/data-civil';
 import { AgendaService } from '../core/agenda.service';
 import { AgendamentoResponse, ServicoResponse } from '../core/api.models';
 
 @Component({
   selector: 'app-agendamento',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ModalDirective],
   templateUrl: './agendamento.html',
   styleUrl: './agendamento.css'
 })
 export class AgendamentoComponent implements OnInit {
+  readonly rotuloDataCivil = rotuloDataCivil;
   isLightMode = false;
   mostrarModalConfirmacao = false;
   carregando = false;
@@ -31,9 +34,9 @@ export class AgendamentoComponent implements OnInit {
   horariosDisponiveis: string[] = [];
 
   meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-  dataAtual = new Date();
-  anoExibido = this.dataAtual.getFullYear();
-  mesExibido = this.dataAtual.getMonth();
+  private readonly dataInicial = hojeNaBarbearia();
+  anoExibido = Number(this.dataInicial.slice(0, 4));
+  mesExibido = Number(this.dataInicial.slice(5, 7)) - 1;
   diasDoMes: { dia: number; dataString: string; isOutroMes: boolean; isPassado: boolean }[] = [];
 
   historicoAgendamentos: AgendamentoResponse[] = [];
@@ -117,22 +120,20 @@ export class AgendamentoComponent implements OnInit {
 
   gerarCalendario() {
     this.diasDoMes = [];
-    const primeiroDiaMes = new Date(this.anoExibido, this.mesExibido, 1).getDay();
-    const ultimoDiaMes = new Date(this.anoExibido, this.mesExibido + 1, 0).getDate();
-    const ultimoDiaMesAnterior = new Date(this.anoExibido, this.mesExibido, 0).getDate();
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
+    const primeiroDiaMes = new Date(Date.UTC(this.anoExibido, this.mesExibido, 1)).getUTCDay();
+    const ultimoDiaMes = new Date(Date.UTC(this.anoExibido, this.mesExibido + 1, 0)).getUTCDate();
+    const ultimoDiaMesAnterior = new Date(Date.UTC(this.anoExibido, this.mesExibido, 0)).getUTCDate();
+    const hoje = hojeNaBarbearia();
 
     for (let i = primeiroDiaMes - 1; i >= 0; i--) {
       const diaNum = ultimoDiaMesAnterior - i;
-      const dataStr = `${this.anoExibido}-${String(this.mesExibido).padStart(2, '0')}-${String(diaNum).padStart(2, '0')}`;
+      const dataStr = new Date(Date.UTC(this.anoExibido, this.mesExibido - 1, diaNum)).toISOString().slice(0, 10);
       this.diasDoMes.push({ dia: diaNum, dataString: dataStr, isOutroMes: true, isPassado: true });
     }
 
     for (let i = 1; i <= ultimoDiaMes; i++) {
-      const dataComparar = new Date(this.anoExibido, this.mesExibido, i);
       const dataStr = `${this.anoExibido}-${String(this.mesExibido + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
-      this.diasDoMes.push({ dia: i, dataString: dataStr, isOutroMes: false, isPassado: dataComparar < hoje });
+      this.diasDoMes.push({ dia: i, dataString: dataStr, isOutroMes: false, isPassado: dataStr < hoje });
     }
   }
 
@@ -264,12 +265,15 @@ export class AgendamentoComponent implements OnInit {
     this.dataSelecionada = '';
     this.horarioSelecionado = '';
     this.horariosDisponiveis = [];
-    document.getElementById('form-agendamento')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('form-agendamento')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
-  fecharModal() {
+  fecharModal(resultado?: string) {
     this.mostrarModalConfirmacao = false;
     this.ultimoAgendamentoCriado = null;
+    if (resultado === 'agenda' && isPlatformBrowser(this.platformId)) {
+      requestAnimationFrame(() => document.getElementById('meus-agendamentos')?.focus());
+    }
   }
 
   retornarAoSite() {

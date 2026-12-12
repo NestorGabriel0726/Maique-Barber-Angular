@@ -29,7 +29,7 @@
     padding: 40px 30px 30px 30px;
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.35);
     backdrop-filter: blur(10px);
-    transition: all 0.3s ease;
+    transition: var(--transicao);
 }
 
 :host-context(body.light-mode) .card-acesso {
@@ -111,9 +111,10 @@
 
 /* Checkbox da LGPD */
 .campo-checkbox {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 6px 10px;
     margin-bottom: 25px;
 }
 
@@ -141,7 +142,7 @@
 .btn-principal {
     width: 100%;
     background: var(--primaria);
-    color: var(--escura) !important;
+    color: var(--mb-action-ink);
     font-weight: bold;
     font-size: 0.95rem;
     padding: 14px;
@@ -155,7 +156,7 @@
 
 .btn-principal:hover:not(:disabled) {
     background: var(--texto);
-    color: var(--escura) !important;
+    color: var(--mb-action-ink);
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(91, 126, 181, 0.3);
 }
@@ -436,7 +437,7 @@
 .msg-campo {
     display: block;
     margin-top: 0.35rem;
-    color: #e8a0a0;
+    color: var(--mb-danger);
     font-size: 0.82rem;
 }
 
@@ -491,8 +492,18 @@ textarea:focus-visible {
 .header-acesso .mb-app-marca { gap: 13px; }
 .header-acesso .logo-auth { width: 72px; height: 72px; max-width: none; margin: 0; object-fit: cover; }
 .titulo-auth { font: 500 clamp(2.2rem, 4.4vw, 3.45rem)/1 var(--mb-display); text-transform: none; letter-spacing: -.03em; color: var(--mb-ink); }
-.subtitulo-auth { color: var(--mb-muted); }
+.subtitulo-auth { color: var(--mb-muted); opacity: 1; }
 .btn-principal, .btn-principal:hover:not(:disabled) {
   background: var(--mb-action); color: var(--mb-action-ink); border-radius: 0; min-height: 46px;
 }
 .link-acao { min-height: 44px; }
+
+.termos-acoes { grid-column: 2; display: flex; gap: 0 16px; flex-wrap: wrap; }
+.campo-checkbox > .msg-campo { grid-column: 2; }
+.termos-acoes .link-acao { padding: 0; text-align: left; color: var(--mb-link); }
+.mb-dialog-body .modal-texto { max-height: none; overflow: visible; color: var(--mb-ink); }
+
+.btn-theme-toggle { z-index: 1; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+@media (max-width: 640px) {
+  .login-secao { padding-block-start: 78px; }
+}

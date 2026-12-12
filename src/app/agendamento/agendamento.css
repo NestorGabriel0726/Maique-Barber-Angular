@@ -235,7 +235,7 @@ select:focus {
 
 .calendario-grade button:hover:not(:disabled) {
     background-color: var(--primaria);
-    color: #000000;
+    color: var(--mb-action-ink);
 }
 
 .calendario-grade button.outro-mes {
@@ -251,7 +251,7 @@ select:focus {
 
 .calendario-grade button.selecionado {
     background-color: var(--primaria) !important;
-    color: #000000 !important;
+    color: var(--mb-action-ink) !important;
     box-shadow: 0 4px 12px rgba(91, 126, 181, 0.4);
 }
 
@@ -269,7 +269,7 @@ select:focus {
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
-    transition: all 0.2s;
+    transition: var(--transicao);
 }
 
 .grade-horarios button:hover:not(.ocupado) {
@@ -287,7 +287,7 @@ select:focus {
 
 .grade-horarios button.ativo {
     background-color: var(--primaria) !important;
-    color: #000000 !important;
+    color: var(--mb-action-ink) !important;
     border-color: var(--primaria) !important;
     font-weight: 700;
 }
@@ -295,7 +295,7 @@ select:focus {
 .btn-confirmar-agendar {
     width: 100%;
     background-color: var(--primaria);
-    color: #000000;
+    color: var(--mb-action-ink);
     border: none;
     font-weight: bold;
     text-transform: uppercase;
@@ -305,7 +305,7 @@ select:focus {
     cursor: pointer;
     margin-top: 25px;
     letter-spacing: 0.5px;
-    transition: all 0.25s;
+    transition: var(--transicao);
 }
 
 .btn-confirmar-agendar:hover:not(:disabled) {
@@ -363,13 +363,13 @@ select:focus {
 }
 
 .status-badge[data-status="Concluído"] {
-    background-color: rgba(16, 185, 129, 0.15);
-    color: #10b981;
+    background-color: var(--mb-success-surface);
+    color: var(--mb-success);
 }
 
 .status-badge[data-status="Cancelado"] {
-    background-color: rgba(239, 68, 68, 0.15);
-    color: #ef4444;
+    background-color: var(--mb-danger-surface);
+    color: var(--mb-danger);
 }
 
 .detalhes-historico h3 {
@@ -409,18 +409,18 @@ select:focus {
     flex: 1;
     min-width: 120px;
     text-align: center;
-    transition: all 0.2s;
+    transition: var(--transicao);
 }
 
 .btn-repetir:hover {
-    background-color: var(--primaria);
-    color: #000;
+    background-color: var(--mb-action);
+    color: var(--mb-action-ink);
 }
 
 .btn-cancelar {
     background: none;
-    border: 1px solid #ef4444;
-    color: #ef4444;
+    border: 1px solid var(--mb-danger);
+    color: var(--mb-danger);
     padding: 8px 12px;
     border-radius: 4px;
     font-size: 0.8rem;
@@ -429,11 +429,11 @@ select:focus {
     flex: 1;
     min-width: 120px;
     text-align: center;
-    transition: all 0.2s;
+    transition: var(--transicao);
 }
 
 .btn-cancelar:hover {
-    background-color: #ef4444;
+    background-color: var(--mb-danger);
     color: #ffffff;
 }
 
@@ -476,7 +476,7 @@ select:focus {
 }
 
 .sucesso-icone-wrapper {
-    color: #10b981;
+    color: var(--mb-success);
     font-size: 4rem;
     margin-bottom: 15px;
 }
@@ -525,7 +525,7 @@ select:focus {
 
 .btn-principal {
     background-color: var(--primaria);
-    color: #000000;
+    color: var(--mb-action-ink);
     font-weight: bold;
     border: none;
     padding: 12px 25px;
@@ -623,3 +623,10 @@ textarea.input-ativo {
   .agendamento-secao { padding-inline: 14px; }
   .card-painel { padding-inline: 14px; min-width: 0; }
 }
+
+.rotulo-campo { font-weight: 650; display: block; margin-bottom: 6px; }
+.calendario-grade button { min-height: 44px; }
+.calendario-grade button.outro-mes:not(:disabled) { color: var(--mb-muted); opacity: 1; }
+.calendario-grade button.outro-mes:not(:disabled):hover { color: var(--mb-action-ink); }
+.grade-horarios button, .acoes-historico button { min-height: 44px; }
+#meus-agendamentos:focus { outline: 2px solid var(--mb-focus); outline-offset: 5px; }

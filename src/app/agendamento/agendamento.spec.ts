@@ -46,6 +46,14 @@ describe('AgendamentoComponent', () => {
     await fixture.whenStable();
   });
 
+  it('rotula os dias do mês anterior ao abrir janeiro', () => {
+    component.mesExibido = 0;
+    component.anoExibido = 2027;
+    component.gerarCalendario();
+    expect(component.diasDoMes[0].dataString).toBe('2026-12-27');
+    expect(component.rotuloDataCivil(component.diasDoMes[0].dataString)).toContain('dezembro de 2026');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });

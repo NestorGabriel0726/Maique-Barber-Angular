@@ -1,5 +1,5 @@
 .mb-sobre-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(24px, 8vw, 120px); align-items: center; }
 h2 { margin-block: 10px 14px; }
 .mo-wh__text { font: 500 clamp(1.7rem, 3.2vw, 3.4rem)/1.13 var(--mb-display); margin-bottom: 18px; }
-.mb-sobre img { width: 100%; display: block; aspect-ratio: 4/5; object-fit: cover; }
-@media (max-width: 760px) { .mb-sobre-grid { grid-template-columns: 1fr; } .mb-sobre img { aspect-ratio: 4/3; } }
+.mb-sobre img { width: 100%; display: block; height: auto; aspect-ratio: 4/5; object-fit: cover; }
+@media (max-width: 760px) { .mb-sobre-grid { grid-template-columns: 1fr; } .mb-sobre img { height: auto; aspect-ratio: 4/3; } }

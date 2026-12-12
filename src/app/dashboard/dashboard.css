@@ -10,19 +10,19 @@
   --cor-borda: #466080;
   --primaria: var(--mb-link);
   --primaria-hover: var(--mb-link);
-  --pendente: #e1b12c;
-  --concluido: #4cd137;
-  --cancelado: #e84118;
-  --transicao: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --pendente: var(--mb-warning);
+  --concluido: var(--mb-success);
+  --cancelado: var(--mb-danger);
+  --transicao: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
 
   /* Variáveis locais para os botões de ação (Modo Escuro Padrão) */
-  --btn-concluir-bg: var(--concluido);
+  --btn-concluir-bg: var(--mb-success-surface);
   --btn-concluir-border: #3cb829;
-  --btn-concluir-texto: #ffffff;
+  --btn-concluir-texto: var(--mb-success);
   
-  --btn-cancelar-bg: var(--cancelado);
+  --btn-cancelar-bg: var(--mb-danger-surface);
   --btn-cancelar-border: #cf3711;
-  --btn-cancelar-texto: #ffffff;
+  --btn-cancelar-texto: var(--mb-danger);
 }
 
 /* Modo Claro */
@@ -380,17 +380,17 @@
 }
 
 .status-pilula[data-status="Pendente"] {
-  background-color: rgba(225, 177, 44, 0.12);
+  background-color: var(--mb-warning-surface);
   color: var(--pendente);
 }
 
 .status-pilula[data-status="Concluído"] {
-  background-color: rgba(76, 209, 55, 0.12);
+  background-color: var(--mb-success-surface);
   color: var(--concluido);
 }
 
 .status-pilula[data-status="Cancelado"] {
-  background-color: rgba(232, 65, 24, 0.12);
+  background-color: var(--mb-danger-surface);
   color: var(--cancelado);
 }
 
@@ -675,3 +675,8 @@ button:focus-visible, input:focus-visible {
   border-radius: 0; box-shadow: none; border-color: var(--mb-line);
 }
 .btn-atualizar { background: var(--mb-action); color: var(--mb-action-ink); border-radius: 0; min-height: 46px; }
+
+.estado-lista:empty { display: none; }
+.confirmar-cancelamento { color: var(--mb-danger); background: var(--mb-danger-surface); border-color: currentColor; }
+.metrica-info h2, .dashboard-tabela td, .card-agenda-topo { font-variant-numeric: tabular-nums; }
+.grupo-botoes .btn-acao { min-height: 44px; }
