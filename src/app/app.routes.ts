@@ -1,39 +1,38 @@
 import { inject } from '@angular/core';
-import { Routes, Router } from '@angular/router';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 import { Login } from './login/login/login';
-import { Home } from './componentes/home/home'; 
+import { Home } from './componentes/home/home';
 import { AgendamentoComponent } from './agendamento/agendamento';
-import { DashboardComponent } from './dashboard/dashboard'; 
-import { AuthService } from './login/auth.service'; 
+import { DashboardComponent } from './dashboard/dashboard';
+import { AuthService } from './login/auth.service';
 
-// lógica de proteção 
-const apenasLogado = () => {
-  const authService = inject(AuthService);
+const apenasLogado: CanActivateFn = () => {
+  const auth = inject(AuthService);
   const router = inject(Router);
+  if (auth.isLogado()) return true;
+  return router.createUrlTree(['/login']);
+};
 
-  
-  if (authService.isLogado()) {
-    return true; 
-  }
+const apenasCliente: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (auth.isLogado() && auth.isCliente()) return true;
+  if (auth.isBarbeiro()) return router.createUrlTree(['/dashboard']);
+  return router.createUrlTree(['/login']);
+};
 
-  // Se não estiver logado, barra e joga pro login
-  router.navigate(['/login']);
-  return false;
+const apenasBarbeiro: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (auth.isLogado() && auth.isBarbeiro()) return true;
+  if (auth.isCliente()) return router.createUrlTree(['/agendamento']);
+  return router.createUrlTree(['/login']);
 };
 
 export const routes: Routes = [
-  
   { path: '', component: Home, pathMatch: 'full' },
-
-  // Rota da tela de Login
   { path: 'login', component: Login },
-
-  // Rota da tela de agendamento (Protegida)
-  { path: 'agendamento', component: AgendamentoComponent, canActivate: [apenasLogado] },
-
-  // Rota do painel do Barbeiro (Protegida)
-  { path: 'dashboard', component: DashboardComponent, canActivate: [apenasLogado] },
-
-  // Qualquer link que não exista redireciona de volta para a Home
+  { path: 'agendamento', component: AgendamentoComponent, canActivate: [apenasLogado, apenasCliente] },
+  { path: 'dashboard', component: DashboardComponent, canActivate: [apenasLogado, apenasBarbeiro] },
   { path: '**', redirectTo: '' }
 ];

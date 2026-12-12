@@ -602,3 +602,67 @@
     padding: 12px;
   }
 }
+.alerta-erro {
+  background: rgba(180, 40, 40, 0.12);
+  border: 1px solid rgba(180, 40, 40, 0.35);
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.filtro-painel {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.btn-atualizar {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.lista-mobile {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.card-agenda {
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.card-agenda-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.desktop-only {
+  display: none;
+}
+
+.estado-lista {
+  opacity: 0.8;
+}
+
+@media (min-width: 900px) {
+  .lista-mobile { display: none; }
+  .desktop-only { display: block; }
+}
+
+.btn-acao, .btn-logout, .btn-theme-toggle, .btn-atualizar, input, button {
+  min-height: 40px;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}

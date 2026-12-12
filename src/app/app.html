@@ -1,5 +1,4 @@
-<!-- Se NÃO for rota auxiliar, exibe a estrutura completa da Landing Page -->
-<ng-container *ngIf="!isRotaAuxiliar()">
+<ng-container *ngIf="!isRotaAuxiliar(); else rotaAuxiliar">
   <app-header></app-header>
 
   <main>
@@ -14,7 +13,6 @@
   <app-footer></app-footer>
 </ng-container>
 
-<!-- Se FOR rota auxiliar (Login, Agendamento, etc.), renderiza APENAS o router-outlet -->
-<ng-container *ngIf="isRotaAuxiliar()">
+<ng-template #rotaAuxiliar>
   <router-outlet></router-outlet>
-</ng-container>
+</ng-template>

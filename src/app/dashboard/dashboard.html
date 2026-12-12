@@ -1,13 +1,11 @@
 <div class="dashboard-secao" [class.light-mode]="isLightMode">
-  
-  <!-- BARRA SUPERIOR -->
   <header class="dashboard-header">
     <div class="boas-vindas">
-      <h1>Painel do Barbeiro</h1>
+      <h1>Painel do barbeiro</h1>
       <p>Bem-vindo de volta, <strong>{{ barbeiroNome }}</strong></p>
     </div>
     <div class="acoes-topo">
-      <button class="btn-theme-toggle" (click)="toggleTheme()">
+      <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema">
         <i class="fa-solid" [ngClass]="isLightMode ? 'fa-moon' : 'fa-sun'"></i>
       </button>
       <button class="btn-logout" (click)="logout()">
@@ -17,55 +15,73 @@
   </header>
 
   <main class="dashboard-container">
-    
-    <!-- CONTROLES DE FILTRO -->
+    <div class="alerta-erro" *ngIf="erro" role="alert">{{ erro }}</div>
+
     <section class="filtro-painel">
       <div class="campo-filtro">
-        <label for="filtro-data"><i class="fa-solid fa-filter"></i> Filtrar Agenda por Dia:</label>
-        <input 
-          type="date" 
-          id="filtro-data" 
-          [(ngModel)]="dataFiltro" 
-          (change)="filtrarECalcularMetricas()" 
+        <label for="filtro-data"><i class="fa-solid fa-filter"></i> Agenda por dia</label>
+        <input
+          type="date"
+          id="filtro-data"
+          [(ngModel)]="dataFiltro"
+          (change)="carregarAgenda()"
           class="input-data-dashboard">
       </div>
+      <button type="button" class="btn-atualizar" (click)="carregarAgenda()" [disabled]="carregando">
+        {{ carregando ? 'Atualizando...' : 'Atualizar' }}
+      </button>
     </section>
 
-    <!-- CARTOES DE MÉTRICAS -->
     <section class="grade-metricas">
       <div class="card-metrica faturamento">
-        <div class="metrica-icone"><i class="fa-solid fa-cash-register"></i></div>
+        <div class="metrica-icone"><i class="fa-solid fa-scissors"></i></div>
         <div class="metrica-info">
-          <span>Faturamento (Hoje)</span>
-          <h2>{{ faturamentoTotal | currency:'BRL':'symbol':'1.2-2' }}</h2>
+          <span>Total dos serviços concluídos</span>
+          <h2>{{ totalConcluidos | currency:'BRL':'symbol':'1.2-2' }}</h2>
         </div>
       </div>
-
       <div class="card-metrica pendentes">
         <div class="metrica-icone"><i class="fa-regular fa-clock"></i></div>
         <div class="metrica-info">
-          <span>Cortes Pendentes</span>
+          <span>Pendentes</span>
           <h2>{{ cortesPendentes }}</h2>
         </div>
       </div>
-
       <div class="card-metrica concluidos">
         <div class="metrica-icone"><i class="fa-regular fa-circle-check"></i></div>
         <div class="metrica-info">
-          <span>Cortes Concluídos</span>
+          <span>Concluídos</span>
           <h2>{{ cortesConcluidos }}</h2>
         </div>
       </div>
     </section>
 
-    <!-- TABELA DE HORÁRIOS DO DIA -->
     <section class="tabela-painel">
       <div class="tabela-header">
-        <h2><i class="fa-regular fa-calendar-days"></i> Clientes Agendados para {{ dataFiltro | date:'dd/MM/yyyy' }}</h2>
-        <span class="total-badge">{{ agendamentosFiltrados.length }} atendimento(s)</span>
+        <h2><i class="fa-regular fa-calendar-days"></i> Clientes em {{ dataFiltro | date:'dd/MM/yyyy' }}</h2>
+        <span class="total-badge">{{ agendamentos.length }} atendimento(s)</span>
       </div>
 
-      <div class="tabela-responsiva" *ngIf="agendamentosFiltrados.length > 0; else semAgenda">
+      <p class="estado-lista" *ngIf="carregando">Carregando agenda...</p>
+
+      <div class="lista-mobile" *ngIf="!carregando && agendamentos.length > 0">
+        <article class="card-agenda" *ngFor="let ag of agendamentos" [class.linha-cancelada]="ag.status === 'Cancelado'">
+          <div class="card-agenda-topo">
+            <strong>{{ ag.horario }}</strong>
+            <span class="status-pilula" [attr.data-status]="ag.status">{{ ag.status }}</span>
+          </div>
+          <p class="nome-cliente">{{ ag.clienteNome }}</p>
+          <p>{{ ag.telefoneContato }}</p>
+          <p><span class="servico-tag">{{ ag.servicoNome }}</span> · {{ ag.preco | currency:'BRL':'symbol':'1.2-2' }}</p>
+          <p *ngIf="ag.observacao" class="badge-obs">Obs: {{ ag.observacao }}</p>
+          <div class="grupo-botoes" *ngIf="ag.status === 'Pendente'">
+            <button class="btn-acao concluir" (click)="atualizarStatus(ag.id, 'Concluido')">Concluir</button>
+            <button class="btn-acao cancelar" (click)="atualizarStatus(ag.id, 'Cancelado')">Cancelar</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="tabela-responsiva desktop-only" *ngIf="!carregando && agendamentos.length > 0">
         <table class="dashboard-tabela">
           <thead>
             <tr>
@@ -75,67 +91,38 @@
               <th>Serviço</th>
               <th>Valor</th>
               <th>Status</th>
-              <th style="text-align: center;">Ações</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let ag of agendamentosFiltrados" [class.linha-cancelada]="ag.status === 'Cancelado'">
-              <!-- Horário -->
+            <tr *ngFor="let ag of agendamentos" [class.linha-cancelada]="ag.status === 'Cancelado'">
               <td class="col-hora"><strong>{{ ag.horario }}</strong></td>
-              
-              <!-- Cliente + Observações -->
               <td>
                 <div class="cliente-info-celula">
                   <span class="nome-cliente">{{ ag.clienteNome }}</span>
-                  <!-- Alerta de observação se houver -->
-                  <div *ngIf="ag.observacao" class="badge-obs" [title]="ag.observacao">
-                    <i class="fa-solid fa-circle-exclamation"></i> Obs: "{{ ag.observacao }}"
-                  </div>
+                  <div *ngIf="ag.observacao" class="badge-obs">Obs: "{{ ag.observacao }}"</div>
                 </div>
               </td>
-              
-              <!-- Contato -->
-              <td>{{ ag.clienteTelefone }}</td>
-              
-              <!-- Serviço -->
+              <td>{{ ag.telefoneContato }}</td>
               <td><span class="servico-tag">{{ ag.servicoNome }}</span></td>
-              
-              <!-- Valor -->
               <td>{{ ag.preco | currency:'BRL':'symbol':'1.2-2' }}</td>
-              
-              <!-- Status -->
-              <td>
-                <span class="status-pilula" [attr.data-status]="ag.status">
-                  {{ ag.status }}
-                </span>
-              </td>
-              
-              <!-- Botões de Ação -->
+              <td><span class="status-pilula" [attr.data-status]="ag.status">{{ ag.status }}</span></td>
               <td class="col-acoes">
                 <div class="grupo-botoes" *ngIf="ag.status === 'Pendente'; else acaoBloqueada">
-                  <button class="btn-acao concluir" (click)="atualizarStatus(ag.id, 'Concluído')" title="Concluir Atendimento">
-                    <i class="fa-solid fa-check"></i> Concluir
-                  </button>
-                  <button class="btn-acao cancelar" (click)="atualizarStatus(ag.id, 'Cancelado')" title="Cancelar Horário">
-                    <i class="fa-solid fa-xmark"></i> Cancelar
-                  </button>
+                  <button class="btn-acao concluir" (click)="atualizarStatus(ag.id, 'Concluido')">Concluir</button>
+                  <button class="btn-acao cancelar" (click)="atualizarStatus(ag.id, 'Cancelado')">Cancelar</button>
                 </div>
-                <ng-template #acaoBloqueada>
-                  <span class="texto-finalizado">-</span>
-                </ng-template>
+                <ng-template #acaoBloqueada><span class="texto-finalizado">-</span></ng-template>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <ng-template #semAgenda>
-        <div class="sem-dados-dashboard">
-          <i class="fa-solid fa-calendar-minus"></i>
-          <p>Nenhum cliente agendado para esta data até o momento.</p>
-        </div>
-      </ng-template>
+      <div class="sem-dados-dashboard" *ngIf="!carregando && agendamentos.length === 0">
+        <i class="fa-solid fa-calendar-minus"></i>
+        <p>Nenhum cliente agendado para esta data.</p>
+      </div>
     </section>
-
   </main>
 </div>

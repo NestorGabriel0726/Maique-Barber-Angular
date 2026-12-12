@@ -1,59 +1,75 @@
-# MaiqueBarberAngular
+# Maique Barber (TCC)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.13.
+Front Angular + API ASP.NET Core + PostgreSQL. Branch de trabalho: `testes-tcc`.
 
-## Development server
+## Pré-requisitos
 
-To start a local development server, run:
+- Node.js 20+
+- .NET SDK 10
+- PostgreSQL 16+ (banco descartável de desenvolvimento)
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Banco local (descartável)
 
 ```bash
-ng generate component component-name
+sudo -u postgres psql -c "CREATE USER maique WITH PASSWORD 'maique_dev_only' CREATEDB;"
+sudo -u postgres psql -c "CREATE DATABASE maique_barber OWNER maique;"
+sudo -u postgres psql -d maique_barber -c "GRANT ALL ON SCHEMA public TO maique;"
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+A connection string de desenvolvimento fica em `api/MaiqueBarber.Api/appsettings.Development.json` (somente local). Em produção use variáveis de ambiente / User Secrets — nunca commit secrets reais.
+
+## API
 
 ```bash
-ng generate --help
+export DOTNET_ROOT="$HOME/.dotnet"   # se instalou via script
+export PATH="$DOTNET_ROOT:$DOTNET_ROOT/tools:$PATH"
+cd api/MaiqueBarber.Api
+dotnet ef database update   # ou deixe o seed aplicar Migrate no startup
+ASPNETCORE_ENVIRONMENT=Development dotnet run
 ```
 
-## Building
+Swagger: [http://127.0.0.1:5080/swagger](http://127.0.0.1:5080/swagger)
 
-To build the project run:
+### Contas fictícias (seed)
+
+| Papel    | E-mail                     | Senha        |
+|----------|----------------------------|--------------|
+| Barbeiro | maique@barber.com          | Demo@123456  |
+| Cliente  | cliente.demo@maique.barber | Demo@123456  |
+
+### Testar os 4 verbos no Swagger
+
+1. `POST /api/auth/login` → Authorize com o JWT  
+2. **GET** `/api/servicos`  
+3. **PUT** `/api/clientes/me` `{ "nome": "...", "telefone": "(71) 98888-0000" }`  
+4. **POST** `/api/agendamentos` com `servicoId`, `data` (yyyy-MM-dd), `horario` (HH:mm), `telefoneContato`  
+5. **DELETE** `/api/agendamentos/{id}` (soft cancel; histórico permanece)
+
+Rotas extras: `GET /api/disponibilidade`, `GET /api/agendamentos`, `GET /api/barbeiro/agenda?data=`, `PATCH /api/barbeiro/agendamentos/{id}/status`.
+
+## Front Angular
 
 ```bash
-ng build
+npm install
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+App: [http://localhost:4200](http://localhost:4200)  
+A URL da API está em `src/environments/environment.development.ts`.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Testes
 
 ```bash
-ng test
+# API
+cd api && dotnet test
+
+# Angular
+npm test -- --watch=false
+npm run build
 ```
 
-## Running end-to-end tests
+## Observações
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Hospedagem (Firebase/Render/Neon) fica para etapa futura — não criar serviços nesta fase.
+- Visual da landing e identidade da marca preservados.
+- Não migrar contas do `localStorage` antigo.

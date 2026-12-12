@@ -1,101 +1,107 @@
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { PapelUsuario, PerfilResponse, TokenResponse } from '../core/api.models';
 
-export interface Usuario {
+const TOKEN_KEY = 'maique_barber_token';
+const USER_KEY = 'maique_barber_usuario';
+
+export interface SessaoUsuario {
   nome: string;
   email: string;
-  telefone?: string;
-  senha?: string;
+  telefone: string;
+  papel: PapelUsuario;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  private usuarioLogado = false;
-  private isBrowser: boolean;
+  private readonly isBrowser: boolean;
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {
-    this.isBrowser = isPlatformBrowser(this.platformId);
-  }
-
-  private obtenerTodosUsuarios(): Usuario[] {
-    if (!this.isBrowser) return [];
-    const usuarios = localStorage.getItem('maique_barber_usuarios');
-    return usuarios ? JSON.parse(usuarios) : [];
+  constructor(
+    @Inject(PLATFORM_ID) platformId: Object,
+    private readonly http: HttpClient
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
   }
 
   isLogado(): boolean {
-    if (!this.isBrowser) return false;
-    return localStorage.getItem('maique_barber_sessao') !== null;
+    return !!this.getToken();
   }
 
-  getUsuarioLogado(): Usuario | null {
+  getToken(): string | null {
     if (!this.isBrowser) return null;
-    const sessao = localStorage.getItem('maique_barber_sessao');
-    return sessao ? JSON.parse(sessao) : null;
+    return localStorage.getItem(TOKEN_KEY);
   }
 
-  fazerLogin(email: string, senhaInput: string): boolean {
-    if (!this.isBrowser) return false;
+  getUsuarioLogado(): SessaoUsuario | null {
+    if (!this.isBrowser) return null;
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? JSON.parse(raw) as SessaoUsuario : null;
+  }
 
-    if (email.trim().toLowerCase() === 'maique@barber.com' && senhaInput === '123456') {
-      const dadosSessao: Usuario = {
-        nome: 'Maique Barber',
-        email: 'maique@barber.com',
-        telefone: '(11) 99999-9999'
-      };
-      localStorage.setItem('maique_barber_sessao', JSON.stringify(dadosSessao));
-      return true;
-    }
+  isBarbeiro(): boolean {
+    return this.getUsuarioLogado()?.papel === 'Barbeiro';
+  }
 
-    const usuarios = this.obtenerTodosUsuarios();
-    const usuarioEncontrado = usuarios.find(
-      u => u.email.toLowerCase() === email.trim().toLowerCase() && u.senha === senhaInput
+  isCliente(): boolean {
+    return this.getUsuarioLogado()?.papel === 'Cliente';
+  }
+
+  login(email: string, senha: string): Observable<TokenResponse> {
+    return this.http.post<TokenResponse>(`${environment.apiUrl}/api/auth/login`, { email, senha }).pipe(
+      tap(res => this.persistirSessao(res))
     );
-
-    if (usuarioEncontrado) {
-      const dadosSessao: Usuario = {
-        nome: usuarioEncontrado.nome,
-        email: usuarioEncontrado.email,
-        telefone: usuarioEncontrado.telefone
-      };
-      localStorage.setItem('maique_barber_sessao', JSON.stringify(dadosSessao));
-      return true;
-    }
-
-    return false;
   }
 
-  cadastrar(novoUsuario: Usuario): { sucesso: boolean; mensagem: string } {
-    if (!this.isBrowser) return { sucesso: false, mensagem: 'Erro no servidor.' };
-
-    if (novoUsuario.email.trim().toLowerCase() === 'maique@barber.com') {
-      return { sucesso: false, mensagem: 'Este e-mail é do proprietário! Não precisa cadastrar, basta fazer o login direto.' };
-    }
-
-    const usuarios = this.obtenerTodosUsuarios();
-    
-    const emailExistente = usuarios.some(
-      u => u.email.toLowerCase() === novoUsuario.email.trim().toLowerCase()
+  cadastrar(payload: { nome: string; email: string; telefone: string; senha: string }): Observable<TokenResponse> {
+    return this.http.post<TokenResponse>(`${environment.apiUrl}/api/auth/register`, payload).pipe(
+      tap(res => this.persistirSessao(res))
     );
-
-    if (emailExistente) {
-      return { sucesso: false, mensagem: 'Este e-mail já está cadastrado!' };
-    }
-
-    usuarios.push(novoUsuario);
-    localStorage.setItem('maique_barber_usuarios', JSON.stringify(usuarios));
-    return { sucesso: true, mensagem: 'Cadastro realizado com sucesso!' };
   }
 
-  fazerLogout() {
-    if (this.isBrowser) {
-      localStorage.removeItem('maique_barber_sessao');
-    }
+  obterPerfil(): Observable<PerfilResponse> {
+    return this.http.get<PerfilResponse>(`${environment.apiUrl}/api/clientes/me`);
   }
 
-  logout() {
+  atualizarPerfil(nome: string, telefone: string): Observable<PerfilResponse> {
+    return this.http.put<PerfilResponse>(`${environment.apiUrl}/api/clientes/me`, { nome, telefone }).pipe(
+      tap(perfil => {
+        const atual = this.getUsuarioLogado();
+        if (atual) {
+          this.salvarUsuario({
+            ...atual,
+            nome: perfil.nome,
+            telefone: perfil.telefone
+          });
+        }
+      })
+    );
+  }
+
+  fazerLogout(): void {
+    if (!this.isBrowser) return;
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  }
+
+  logout(): void {
     this.fazerLogout();
+  }
+
+  private persistirSessao(res: TokenResponse): void {
+    if (!this.isBrowser) return;
+    localStorage.setItem(TOKEN_KEY, res.token);
+    this.salvarUsuario({
+      nome: res.nome,
+      email: res.email,
+      telefone: res.telefone,
+      papel: res.papel
+    });
+  }
+
+  private salvarUsuario(usuario: SessaoUsuario): void {
+    localStorage.setItem(USER_KEY, JSON.stringify(usuario));
   }
 }

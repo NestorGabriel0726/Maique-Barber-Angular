@@ -2,7 +2,7 @@ import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef } from '@angu
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService, Usuario } from '../auth.service'; 
+import { AuthService } from '../auth.service';
 
 type TelaAtiva = 'login' | 'cadastro';
 type TipoModal = 'lgpd' | 'termos' | null;
@@ -15,16 +15,14 @@ type TipoModal = 'lgpd' | 'termos' | null;
   styleUrl: './login.css'
 })
 export class Login implements OnInit {
-  
   estadoTela: TelaAtiva = 'login';
   modalAtivo: TipoModal = null;
   isLightMode = false;
+  carregando = false;
+  erroGeral = '';
+  errosCampo: Record<string, string> = {};
 
-  loginData = {
-    usuario: '',
-    senha: ''
-  };
-
+  loginData = { usuario: '', senha: '' };
   cadastroData = {
     nome: '',
     email: '',
@@ -43,18 +41,8 @@ export class Login implements OnInit {
 
   ngOnInit() {
     this.verificarTemaAtual();
-    
-    // Se a pessoa já estiver logada e tentar abrir a tela de login, o sistema manda ela para o lugar certo
     if (this.authService.isLogado()) {
-      const usuarioLogado = this.authService.getUsuarioLogado();
-      
-      // Se for o e-mail do chefe, joga ele direto pro painel dele
-      if (usuarioLogado?.email.toLowerCase() === 'maique@barber.com') {
-        this.router.navigate(['/dashboard']);
-      } else {
-        // Se for cliente comum, joga para a página home
-        this.router.navigate(['/']);
-      }
+      this.redirecionarPosLogin();
     }
   }
 
@@ -74,11 +62,13 @@ export class Login implements OnInit {
 
   irParaCadastro() {
     this.estadoTela = 'cadastro';
+    this.limparErros();
     this.limparFormularioCadastro();
   }
 
   irParaLogin() {
     this.estadoTela = 'login';
+    this.limparErros();
     this.limparFormularioCadastro();
   }
 
@@ -90,11 +80,10 @@ export class Login implements OnInit {
     this.modalAtivo = null;
   }
 
-  aplicarMascaraTelefone(event: any) {
-    let valor = event.target.value.replace(/\D/g, ''); // Remove tudo que não é número
-    if (valor.length > 11) valor = valor.slice(0, 11); // Não deixa passar de 11 números
-
-    // Vai colocando os parênteses e o traço do telefone enquanto a pessoa digita
+  aplicarMascaraTelefone(event: Event) {
+    const input = event.target as HTMLInputElement;
+    let valor = input.value.replace(/\D/g, '');
+    if (valor.length > 11) valor = valor.slice(0, 11);
     if (valor.length > 10) {
       valor = valor.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
     } else if (valor.length > 6) {
@@ -104,93 +93,76 @@ export class Login implements OnInit {
     } else if (valor.length > 0) {
       valor = valor.replace(/^(\d*)$/, '($1');
     }
-
     this.cadastroData.telefone = valor;
   }
 
-  // Aqui é o botão de entrar que nós mudamos para fazer o desvio de rotas
   executarLogin() {
-    if (!this.loginData.usuario || !this.loginData.senha) {
-      alert('Por favor, preencha todos os campos.');
-      return;
-    }
-    
-    // Chama aquela função do serviço que a gente atualizou para aceitar a conta mestre do chefe
-    const loginBemSucedido = this.authService.fazerLogin(this.loginData.usuario, this.loginData.senha);
-    
-    if (loginBemSucedido) {
-      const usuarioLogado = this.authService.getUsuarioLogado();
-      alert(`Seja bem-vindo de volta, ${usuarioLogado?.nome}! Login efetuado com sucesso.`);
-      
-      // NOVA REGRA: Se quem acabou de logar for o chefe, abre a tela de dashboard dele
-      if (this.loginData.usuario.toLowerCase() === 'maique@barber.com') {
-        this.router.navigate(['/dashboard']);
-      } else {
-        // Se for um cliente normal, manda para a tela de home
-        this.router.navigate(['/']);
+    this.limparErros();
+    if (!this.loginData.usuario) this.errosCampo['usuario'] = 'Informe o e-mail.';
+    if (!this.loginData.senha) this.errosCampo['senha'] = 'Informe a senha.';
+    if (Object.keys(this.errosCampo).length) return;
+
+    this.carregando = true;
+    this.authService.login(this.loginData.usuario, this.loginData.senha).subscribe({
+      next: () => {
+        this.carregando = false;
+        this.redirecionarPosLogin();
+      },
+      error: (err) => {
+        this.carregando = false;
+        this.erroGeral = this.extrairMensagem(err, 'E-mail ou senha incorretos.');
+        this.cdr.detectChanges();
       }
-    } else {
-      alert('E-mail ou senha incorretos. Por favor, tente novamente ou cadastre-se.');
-    }
+    });
   }
 
   executarCadastro() {
-    if (this.cadastroData.telefone.length < 14) {
-      alert('Por favor, insira um telefone válido com DDD!');
-      return;
+    this.limparErros();
+    if (!this.cadastroData.nome.trim()) this.errosCampo['nome'] = 'Informe o nome completo.';
+    if (!this.cadastroData.email.trim()) this.errosCampo['email'] = 'Informe o e-mail.';
+    if (this.cadastroData.telefone.replace(/\D/g, '').length < 10) {
+      this.errosCampo['telefone'] = 'Informe um telefone válido com DDD.';
     }
-
     if (this.cadastroData.senha.length < 6) {
-      alert('A senha deve conter no mínimo 6 caracteres!');
-      return;
+      this.errosCampo['senha'] = 'A senha deve ter no mínimo 6 caracteres.';
     }
-
     if (this.cadastroData.senha !== this.cadastroData.confirmarSenha) {
-      alert('As senhas digitadas não coincidem!');
-      return;
+      this.errosCampo['confirmarSenha'] = 'As senhas não coincidem.';
     }
-
     if (!this.cadastroData.aceitouTermos) {
-      alert('Você precisa aceitar os termos e políticas para prosseguir.');
-      return;
+      this.errosCampo['termos'] = 'Aceite os termos para continuar.';
     }
+    if (Object.keys(this.errosCampo).length) return;
 
-    const novoUsuario: Usuario = {
-      nome: this.cadastroData.nome,
-      email: this.cadastroData.email,
+    this.carregando = true;
+    this.authService.cadastrar({
+      nome: this.cadastroData.nome.trim(),
+      email: this.cadastroData.email.trim(),
       telefone: this.cadastroData.telefone,
       senha: this.cadastroData.senha
-    };
-
-    const resultado = this.authService.cadastrar(novoUsuario);
-
-    if (resultado.sucesso) {
-      alert(resultado.mensagem);
-      this.loginData.usuario = this.cadastroData.email; // Copia o e-mail lá para a caixinha de login para ajudar o usuário
-      this.loginData.senha = '';
-      this.irParaLogin();
-    } else {
-      alert(resultado.mensagem);
-    }
-  }
-
-  loginGoogle() {
-    const usuarioGoogle: Usuario = {
-      nome: 'Gabriel do Google',
-      email: 'gabriel.google@gmail.com',
-      telefone: '(11) 98888-7777',
-      senha: 'google_oauth_bypass'
-    };
-
-    this.authService.cadastrar(usuarioGoogle);
-    this.authService.fazerLogin(usuarioGoogle.email, 'google_oauth_bypass');
-    
-    alert('Autenticação via Google realizada com sucesso!');
-    this.router.navigate(['/agendamento']); // Como o Google cria cliente padrão, vai para o agendamento
+    }).subscribe({
+      next: () => {
+        this.carregando = false;
+        this.redirecionarPosLogin();
+      },
+      error: (err) => {
+        this.carregando = false;
+        this.erroGeral = this.extrairMensagem(err, 'Não foi possível concluir o cadastro.');
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   retornarAoSite() {
     this.router.navigate(['/']);
+  }
+
+  private redirecionarPosLogin() {
+    if (this.authService.isBarbeiro()) {
+      this.router.navigate(['/dashboard']);
+    } else {
+      this.router.navigate(['/agendamento']);
+    }
   }
 
   private limparFormularioCadastro() {
@@ -202,5 +174,14 @@ export class Login implements OnInit {
       confirmarSenha: '',
       aceitouTermos: false
     };
+  }
+
+  private limparErros() {
+    this.erroGeral = '';
+    this.errosCampo = {};
+  }
+
+  private extrairMensagem(err: any, fallback: string): string {
+    return err?.error?.mensagem || err?.error?.title || err?.error?.detail || fallback;
   }
 }

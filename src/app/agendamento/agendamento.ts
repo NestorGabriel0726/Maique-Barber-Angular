@@ -3,25 +3,8 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../login/auth.service';
-
-interface Servico {
-  id: number;
-  nome: string;
-  preco: number;
-  duracao: string;
-}
-
-interface Agendamento {
-  id: number;
-  clienteNome: string;
-  clienteTelefone: string; 
-  observacao?: string; // Propriedade opcional de observação adicionada
-  servicoNome: string;
-  preco: number;
-  data: string; 
-  horario: string;
-  status: 'Pendente' | 'Concluído' | 'Cancelado';
-}
+import { AgendaService } from '../core/agenda.service';
+import { AgendamentoResponse, ServicoResponse } from '../core/api.models';
 
 @Component({
   selector: 'app-agendamento',
@@ -33,58 +16,49 @@ interface Agendamento {
 export class AgendamentoComponent implements OnInit {
   isLightMode = false;
   mostrarModalConfirmacao = false;
+  carregando = false;
+  carregandoHorarios = false;
+  erro = '';
+  editandoPerfil = false;
 
-  servicos: Servico[] = [
-    { id: 1, nome: 'Corte Classic', preco: 25.00, duracao: '30 min' },
-    { id: 2, nome: 'Corte Navalhado', preco: 30.00, duracao: '40 min' },
-    { id: 3, nome: 'Corte na Tesoura', preco: 30.00, duracao: '45 min' },
-    { id: 4, nome: 'Combo Maique Barber', preco: 35.00, duracao: '60 min' },
-    { id: 5, nome: 'Luzes / Reflexo', preco: 50.00, duracao: '90 min' },
-    { id: 6, nome: 'Platinado', preco: 70.00, duracao: '120 min' }
-  ];
+  servicos: ServicoResponse[] = [];
+  clienteNome = '';
+  clienteTelefone = '';
+  clienteObservacao = '';
+  servicoSelecionado: ServicoResponse | null = null;
+  dataSelecionada = '';
+  horarioSelecionado = '';
+  horariosDisponiveis: string[] = [];
 
-  clienteNome = ''; 
-  clienteTelefone = ''; 
-  clienteObservacao = ''; // Nova propriedade vinculada ao formulário HTML
-  servicoSelecionado: Servico | null = null;
-  dataSelecionada: string = ''; 
-  horarioSelecionado: string = '';
-
-  meses: string[] = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
   dataAtual = new Date();
-  anoExibido: number = this.dataAtual.getFullYear();
-  mesExibido: number = this.dataAtual.getMonth();
+  anoExibido = this.dataAtual.getFullYear();
+  mesExibido = this.dataAtual.getMonth();
   diasDoMes: { dia: number; dataString: string; isOutroMes: boolean; isPassado: boolean }[] = [];
 
-  horariosPredefinidos: string[] = ['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
-  horariosIndisponiveis: { [data: string]: string[] } = {}; 
-
-  historicoAgendamentos: Agendamento[] = [];
-  ultimoAgendamentoCriado: Agendamento | null = null;
+  historicoAgendamentos: AgendamentoResponse[] = [];
+  ultimoAgendamentoCriado: AgendamentoResponse | null = null;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private cdr: ChangeDetectorRef,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private agendaService: AgendaService
   ) {}
 
   ngOnInit() {
     this.verificarTemaAtual();
-    this.carregarDadosUsuario();
-    this.carregarHorariosOcupados();
-    this.carregarHistorico();
-    this.gerarCalendario();
-  }
-
-  carregarDadosUsuario() {
     const usuario = this.authService.getUsuarioLogado();
-    if (usuario) {
-      this.clienteNome = usuario.nome;
-      this.clienteTelefone = usuario.telefone || '';
-    } else {
+    if (!usuario) {
       this.router.navigate(['/login']);
+      return;
     }
+    this.clienteNome = usuario.nome;
+    this.clienteTelefone = usuario.telefone || '';
+    this.gerarCalendario();
+    this.carregarServicos();
+    this.carregarHistorico();
   }
 
   verificarTemaAtual() {
@@ -101,13 +75,10 @@ export class AgendamentoComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  formatarTelefone(event: any) {
-    let valor = event.target.value.replace(/\D/g, ''); 
-    
-    if (valor.length > 11) {
-      valor = valor.substring(0, 11); 
-    }
-
+  formatarTelefone(event: Event) {
+    const input = event.target as HTMLInputElement;
+    let valor = input.value.replace(/\D/g, '');
+    if (valor.length > 11) valor = valor.substring(0, 11);
     if (valor.length > 6) {
       valor = `(${valor.substring(0, 2)}) ${valor.substring(2, 7)}-${valor.substring(7)}`;
     } else if (valor.length > 2) {
@@ -115,39 +86,33 @@ export class AgendamentoComponent implements OnInit {
     } else if (valor.length > 0) {
       valor = `(${valor}`;
     }
-
     this.clienteTelefone = valor;
-    event.target.value = valor;
   }
 
-  carregarHorariosOcupados() {
-    if (isPlatformBrowser(this.platformId)) {
-      const dados = localStorage.getItem('maique_barber_horarios_ocupados');
-      if (dados) {
-        this.horariosIndisponiveis = JSON.parse(dados);
-      } else {
-        const hoje = new Date().toISOString().split('T')[0];
-        this.horariosIndisponiveis = {
-          [hoje]: ['10:00', '15:00', '17:00']
-        };
-        localStorage.setItem('maique_barber_horarios_ocupados', JSON.stringify(this.horariosIndisponiveis));
+  carregarServicos() {
+    this.agendaService.listarServicos().subscribe({
+      next: (lista) => {
+        this.servicos = lista;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.erro = this.msg(err, 'Não foi possível carregar os serviços.');
+        this.cdr.detectChanges();
       }
-    }
+    });
   }
 
   carregarHistorico() {
-    if (isPlatformBrowser(this.platformId)) {
-      const historicoSalvo = localStorage.getItem('maique_barber_historico');
-      if (historicoSalvo) {
-        this.historicoAgendamentos = JSON.parse(historicoSalvo);
-      } else {
-        this.historicoAgendamentos = [
-          { id: 101, clienteNome: this.clienteNome, clienteTelefone: '(11) 98765-4321', servicoNome: 'Combo Maique Barber', preco: 35.00, data: '2026-07-10', horario: '14:00', status: 'Concluído', observacao: 'Corte pro meu afilhado' },
-          { id: 102, clienteNome: this.clienteNome, clienteTelefone: '(11) 98765-4321', servicoNome: 'Corte Classic', preco: 25.00, data: '2026-07-10', horario: '14:30', status: 'Concluído' }
-        ];
-        localStorage.setItem('maique_barber_historico', JSON.stringify(this.historicoAgendamentos));
+    this.agendaService.historicoCliente().subscribe({
+      next: (lista) => {
+        this.historicoAgendamentos = lista;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.erro = this.msg(err, 'Não foi possível carregar seus agendamentos.');
+        this.cdr.detectChanges();
       }
-    }
+    });
   }
 
   gerarCalendario() {
@@ -155,7 +120,6 @@ export class AgendamentoComponent implements OnInit {
     const primeiroDiaMes = new Date(this.anoExibido, this.mesExibido, 1).getDay();
     const ultimoDiaMes = new Date(this.anoExibido, this.mesExibido + 1, 0).getDate();
     const ultimoDiaMesAnterior = new Date(this.anoExibido, this.mesExibido, 0).getDate();
-
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
 
@@ -168,8 +132,7 @@ export class AgendamentoComponent implements OnInit {
     for (let i = 1; i <= ultimoDiaMes; i++) {
       const dataComparar = new Date(this.anoExibido, this.mesExibido, i);
       const dataStr = `${this.anoExibido}-${String(this.mesExibido + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
-      const isPassado = dataComparar < hoje;
-      this.diasDoMes.push({ dia: i, dataString: dataStr, isOutroMes: false, isPassado });
+      this.diasDoMes.push({ dia: i, dataString: dataStr, isOutroMes: false, isPassado: dataComparar < hoje });
     }
   }
 
@@ -188,95 +151,120 @@ export class AgendamentoComponent implements OnInit {
   selecionarData(dataStr: string, isPassado: boolean) {
     if (isPassado) return;
     this.dataSelecionada = dataStr;
-    this.horarioSelecionado = ''; 
+    this.horarioSelecionado = '';
+    this.carregarHorarios();
   }
 
-  isHorarioOcupado(horario: string): boolean {
-    if (!this.dataSelecionada) return false;
-    return this.horariosIndisponiveis[this.dataSelecionada]?.includes(horario) || false;
+  aoSelecionarServicoId(event: Event) {
+    const id = (event.target as HTMLSelectElement).value;
+    this.servicoSelecionado = this.servicos.find(s => s.id === id) || null;
+    this.horarioSelecionado = '';
+    if (this.dataSelecionada) this.carregarHorarios();
+  }
+
+  carregarHorarios() {
+    if (!this.servicoSelecionado || !this.dataSelecionada) {
+      this.horariosDisponiveis = [];
+      return;
+    }
+    this.carregandoHorarios = true;
+    this.agendaService.disponibilidade(this.dataSelecionada, this.servicoSelecionado.id).subscribe({
+      next: (res) => {
+        this.horariosDisponiveis = res.horarios;
+        this.carregandoHorarios = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.carregandoHorarios = false;
+        this.horariosDisponiveis = [];
+        this.erro = this.msg(err, 'Não foi possível carregar horários.');
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   selecionarHorario(horario: string) {
-    if (this.isHorarioOcupado(horario)) return;
     this.horarioSelecionado = horario;
   }
 
-  aoSelecionarServicoId(event: any) {
-    const id = Number(event.target.value);
-    this.servicoSelecionado = this.servicos.find(s => s.id === id) || null;
+  salvarPerfil() {
+    this.erro = '';
+    this.carregando = true;
+    this.authService.atualizarPerfil(this.clienteNome.trim(), this.clienteTelefone).subscribe({
+      next: (perfil) => {
+        this.clienteNome = perfil.nome;
+        this.clienteTelefone = perfil.telefone;
+        this.editandoPerfil = false;
+        this.carregando = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.carregando = false;
+        this.erro = this.msg(err, 'Não foi possível atualizar o perfil.');
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   salvarAgendamento() {
-    if (!this.clienteTelefone || this.clienteTelefone.length < 15) {
-      alert('Por favor, informe um número de telefone com DDD válido.');
-      return;
-    }
-
+    this.erro = '';
     if (!this.servicoSelecionado || !this.dataSelecionada || !this.horarioSelecionado) {
-      alert('Preencha todos os campos do agendamento.');
+      this.erro = 'Escolha serviço, dia e horário.';
+      return;
+    }
+    if (this.clienteTelefone.replace(/\D/g, '').length < 10) {
+      this.erro = 'Informe um telefone válido com DDD.';
       return;
     }
 
-    const novoAgendamento: Agendamento = {
-      id: Date.now(),
-      clienteNome: this.clienteNome,
-      clienteTelefone: this.clienteTelefone, 
-      observacao: this.clienteObservacao.trim() ? this.clienteObservacao.trim() : undefined, // Grava se houver texto
-      servicoNome: this.servicoSelecionado.nome,
-      preco: this.servicoSelecionado.preco,
+    this.carregando = true;
+    this.agendaService.criarAgendamento({
+      servicoId: this.servicoSelecionado.id,
       data: this.dataSelecionada,
       horario: this.horarioSelecionado,
-      status: 'Pendente'
-    };
+      telefoneContato: this.clienteTelefone,
+      observacao: this.clienteObservacao.trim() || undefined
+    }).subscribe({
+      next: (criado) => {
+        this.ultimoAgendamentoCriado = criado;
+        this.mostrarModalConfirmacao = true;
+        this.servicoSelecionado = null;
+        this.dataSelecionada = '';
+        this.horarioSelecionado = '';
+        this.clienteObservacao = '';
+        this.horariosDisponiveis = [];
+        this.carregando = false;
+        this.carregarHistorico();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.carregando = false;
+        this.erro = this.msg(err, 'Não foi possível criar o agendamento.');
+        this.carregarHorarios();
+        this.cdr.detectChanges();
+      }
+    });
+  }
 
-    this.historicoAgendamentos.unshift(novoAgendamento);
-    localStorage.setItem('maique_barber_historico', JSON.stringify(this.historicoAgendamentos));
+  cancelarAgendamento(id: string) {
+    if (!confirm('Cancelar este agendamento? O histórico será mantido.')) return;
+    this.agendaService.cancelarAgendamento(id).subscribe({
+      next: () => this.carregarHistorico(),
+      error: (err) => {
+        this.erro = this.msg(err, 'Não foi possível cancelar.');
+        this.cdr.detectChanges();
+      }
+    });
+  }
 
-    if (!this.horariosIndisponiveis[this.dataSelecionada]) {
-      this.horariosIndisponiveis[this.dataSelecionada] = [];
-    }
-    this.horariosIndisponiveis[this.dataSelecionada].push(this.horarioSelecionado);
-    localStorage.setItem('maique_barber_horarios_ocupados', JSON.stringify(this.horariosIndisponiveis));
-
-    this.ultimoAgendamentoCriado = novoAgendamento;
-    this.mostrarModalConfirmacao = true;
-
-    // Reseta o formulário limpando também a observação antiga
-    const telefoneMantido = this.clienteTelefone;
-    this.servicoSelecionado = null;
+  repetirServicoAnterior(agendamento: AgendamentoResponse) {
+    this.servicoSelecionado = this.servicos.find(s => s.nome === agendamento.servicoNome) || null;
+    this.clienteTelefone = agendamento.telefoneContato || this.clienteTelefone;
+    this.clienteObservacao = agendamento.observacao || '';
     this.dataSelecionada = '';
     this.horarioSelecionado = '';
-    this.clienteObservacao = ''; 
-    this.clienteTelefone = telefoneMantido;
-  }
-
-  cancelarAgendamento(id: number) {
-    if (confirm('Tem certeza que deseja cancelar este agendamento?')) {
-      this.historicoAgendamentos = this.historicoAgendamentos.map(ag => {
-        if (ag.id === id) {
-          ag.status = 'Cancelado';
-          if (this.horariosIndisponiveis[ag.data]) {
-            this.horariosIndisponiveis[ag.data] = this.horariosIndisponiveis[ag.data].filter(h => h !== ag.horario);
-            localStorage.setItem('maique_barber_horarios_ocupados', JSON.stringify(this.horariosIndisponiveis));
-          }
-        }
-        return ag;
-      });
-      localStorage.setItem('maique_barber_historico', JSON.stringify(this.historicoAgendamentos));
-    }
-  }
-
-  repetirServicoAnterior(agendamento: Agendamento) {
-    const servicoCorrespondente = this.servicos.find(s => s.nome === agendamento.servicoNome);
-    if (servicoCorrespondente) {
-      this.servicoSelecionado = servicoCorrespondente;
-      this.dataSelecionada = ''; 
-      this.horarioSelecionado = '';
-      this.clienteTelefone = agendamento.clienteTelefone || ''; 
-      this.clienteObservacao = agendamento.observacao || ''; // Resgata a observação antiga também caso queira repetir
-      
-      document.getElementById('form-agendamento')?.scrollIntoView({ behavior: 'smooth' });
-    }
+    this.horariosDisponiveis = [];
+    document.getElementById('form-agendamento')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   fecharModal() {
@@ -286,5 +274,9 @@ export class AgendamentoComponent implements OnInit {
 
   retornarAoSite() {
     this.router.navigate(['/']);
+  }
+
+  private msg(err: any, fallback: string): string {
+    return err?.error?.mensagem || err?.error?.title || err?.error?.detail || fallback;
   }
 }

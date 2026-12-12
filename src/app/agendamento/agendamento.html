@@ -1,102 +1,88 @@
 <div class="agendamento-secao" [class.light-mode]="isLightMode">
-  
-  <!-- Topo da página com os botões de voltar e mudar a cor da tela -->
   <header class="agendamento-header">
     <button class="btn-retornar" (click)="retornarAoSite()">
       <i class="fa-solid fa-arrow-left"></i> Voltar ao site
     </button>
-    <button class="btn-theme-toggle" (click)="toggleTheme()">
+    <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema">
       <i class="fa-solid" [ngClass]="isLightMode ? 'fa-moon' : 'fa-sun'"></i>
     </button>
   </header>
 
   <main class="agendamento-container animated fadeIn">
+    <div class="alerta-erro" *ngIf="erro" role="alert">{{ erro }}</div>
+
     <div class="grade-agendamento">
-      
-      <!-- Lado esquerdo: Onde o cliente preenche os dados -->
       <section class="card-painel" id="form-agendamento">
-        <h2 class="titulo-secao"><i class="fa-regular fa-calendar-plus"></i> Novo Agendamento</h2>
-        
+        <h2 class="titulo-secao"><i class="fa-regular fa-calendar-plus"></i> Novo agendamento</h2>
+
         <form (submit)="salvarAgendamento(); $event.preventDefault()">
-          
-          <!-- Nome do cliente que já vem preenchido porque ele está logado -->
           <div class="campo-grupo">
             <label>Cliente</label>
-            <div class="input-desabilitado">
-              <i class="fa-regular fa-user"></i>
-              <span>{{ clienteNome }}</span>
+            <div class="perfil-linha">
+              <div class="input-desabilitado" *ngIf="!editandoPerfil">
+                <i class="fa-regular fa-user"></i>
+                <span>{{ clienteNome }}</span>
+              </div>
+              <input *ngIf="editandoPerfil" class="input-ativo" [(ngModel)]="clienteNome" name="nomePerfil">
+              <button type="button" class="btn-secundario" (click)="editandoPerfil ? salvarPerfil() : editandoPerfil = true" [disabled]="carregando">
+                {{ editandoPerfil ? 'Salvar perfil' : 'Editar perfil' }}
+              </button>
             </div>
           </div>
 
-          <!-- Campo para o telefone do cliente -->
           <div class="campo-grupo">
             <label for="telefone">Telefone com DDD</label>
-            <div class="input-wrapper" style="position: relative;">
-              <input 
-                type="text" 
-                id="telefone" 
-                name="telefone"
-                class="input-ativo" 
-                placeholder="(11) 99999-9999"
-                [(ngModel)]="clienteTelefone"
-                (input)="formatarTelefone($event)"
-                required>
-            </div>
-          </div>
-
-          <!-- A caixinha de texto nova que criamos para o cliente escrever avisos -->
-          <div class="campo-grupo">
-            <label for="observacao">Observações (Opcional)</label>
-            <div class="input-wrapper">
-              <textarea 
-                id="observacao" 
-                name="observacao"
-                class="input-ativo" 
-                style="resize: vertical; min-height: 80px; padding: 10px;"
-                placeholder="Ex: O agendamento é para o meu filho João, corte infantil."
-                [(ngModel)]="clienteObservacao">
-              </textarea>
-            </div>
-          </div>
-
-          <!-- Caixinha de seleção para escolher o tipo de corte -->
-          <div class="campo-grupo">
-            <label for="servico">Serviço Desejado</label>
-            <select 
-              id="servico" 
-              name="servico" 
-              (change)="aoSelecionarServicoId($event)" 
-              [value]="servicoSelecionado?.id || ''" 
+            <input
+              type="text"
+              id="telefone"
+              name="telefone"
+              class="input-ativo"
+              placeholder="(71) 99999-9999"
+              [(ngModel)]="clienteTelefone"
+              (input)="formatarTelefone($event)"
               required>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="observacao">Observações (opcional)</label>
+            <textarea
+              id="observacao"
+              name="observacao"
+              class="input-ativo"
+              [(ngModel)]="clienteObservacao"
+              placeholder="Ex.: corte infantil, preferência de máquina..."></textarea>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="servico">Serviço</label>
+            <select id="servico" name="servico" (change)="aoSelecionarServicoId($event)" [value]="servicoSelecionado?.id || ''" required>
               <option value="" disabled selected>Selecione um serviço...</option>
               <option *ngFor="let s of servicos" [value]="s.id">
-                {{ s.nome }} - ({{ s.duracao }})
+                {{ s.nome }} — {{ s.duracaoMinutos }} min — {{ s.preco | currency:'BRL':'symbol':'1.2-2' }}
               </option>
             </select>
           </div>
 
-          <!-- Mostra o preço do corte só depois que o cliente escolhe um -->
           <div class="preco-painel" *ngIf="servicoSelecionado">
-            <span>Valor do serviço:</span>
-            <strong class="preco-valor">{{ servicoSelecionado.preco | currency:'BRL':'symbol':'1.2-2' }}</strong>
+            <span>Duração: <strong>{{ servicoSelecionado.duracaoMinutos }} min</strong></span>
+            <span>Valor: <strong class="preco-valor">{{ servicoSelecionado.preco | currency:'BRL':'symbol':'1.2-2' }}</strong></span>
           </div>
 
-          <!-- O calendário para escolher o dia do corte -->
           <div class="campo-grupo">
-            <label>Selecione o Dia</label>
+            <label>Dia</label>
             <div class="calendario-custom">
               <div class="calendario-header">
-                <button type="button" (click)="mudarMes(-1)">&lt;</button>
+                <button type="button" (click)="mudarMes(-1)" aria-label="Mês anterior">&lt;</button>
                 <span>{{ meses[mesExibido] }} {{ anoExibido }}</span>
-                <button type="button" (click)="mudarMes(1)">&gt;</button>
+                <button type="button" (click)="mudarMes(1)" aria-label="Próximo mês">&gt;</button>
               </div>
               <div class="calendario-dias-semana">
                 <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
               </div>
               <div class="calendario-grade">
-                <button 
-                  type="button" 
-                  *ngFor="let d of diasDoMes" 
+                <button
+                  type="button"
+                  *ngFor="let d of diasDoMes"
                   [class.outro-mes]="d.isOutroMes"
                   [class.selecionado]="dataSelecionada === d.dataString"
                   [class.passado]="d.isPassado"
@@ -108,106 +94,82 @@
             </div>
           </div>
 
-          <!-- Os botões de horário que aparecem depois de clicar em um dia -->
-          <div class="campo-grupo" *ngIf="dataSelecionada">
-            <label>Horários Disponíveis (para o dia {{ dataSelecionada | date:'dd/MM' }})</label>
-            <div class="grade-horarios">
-              <button 
-                type="button" 
-                *ngFor="let h of horariosPredefinidos"
-                [class.ocupado]="isHorarioOcupado(h)"
+          <div class="campo-grupo" *ngIf="dataSelecionada && servicoSelecionado">
+            <label>Horários disponíveis</label>
+            <p class="estado-lista" *ngIf="carregandoHorarios">Carregando horários...</p>
+            <p class="estado-lista" *ngIf="!carregandoHorarios && horariosDisponiveis.length === 0">Nenhum horário livre neste dia para a duração do serviço.</p>
+            <div class="grade-horarios" *ngIf="!carregandoHorarios">
+              <button
+                type="button"
+                *ngFor="let h of horariosDisponiveis"
                 [class.ativo]="horarioSelecionado === h"
-                [disabled]="isHorarioOcupado(h)"
                 (click)="selecionarHorario(h)">
                 {{ h }}
               </button>
             </div>
           </div>
 
-          <!-- Botão de salvar que fica cinza e travado se faltar preencher algo -->
-          <button 
-            type="submit" 
-            class="btn-confirmar-agendar" 
-            [disabled]="!servicoSelecionado || !dataSelecionada || !horarioSelecionado || !clienteTelefone || clienteTelefone.length < 15">
-            Confirmar e Reservar Horário
+          <div class="resumo-reserva" *ngIf="servicoSelecionado && dataSelecionada && horarioSelecionado">
+            <h3>Revisão</h3>
+            <p>{{ servicoSelecionado.nome }} · {{ servicoSelecionado.duracaoMinutos }} min · {{ servicoSelecionado.preco | currency:'BRL':'symbol':'1.2-2' }}</p>
+            <p>{{ dataSelecionada | date:'dd/MM/yyyy' }} às {{ horarioSelecionado }}</p>
+          </div>
+
+          <button
+            type="submit"
+            class="btn-confirmar-agendar"
+            [disabled]="carregando || !servicoSelecionado || !dataSelecionada || !horarioSelecionado">
+            {{ carregando ? 'Reservando...' : 'Confirmar reserva' }}
           </button>
         </form>
       </section>
 
-      <!-- Lado direito: Lista os agendamentos antigos que o cliente já fez -->
       <section class="card-painel">
-        <h2 class="titulo-secao"><i class="fa-solid fa-clock-rotate-left"></i> Meus Agendamentos</h2>
-        
+        <h2 class="titulo-secao"><i class="fa-solid fa-clock-rotate-left"></i> Meus agendamentos</h2>
+
         <div class="historico-lista" *ngIf="historicoAgendamentos.length > 0; else semHistorico">
           <div class="card-historico" *ngFor="let ag of historicoAgendamentos">
-            <div class="status-badge" [attr.data-status]="ag.status">
-              {{ ag.status }}
-            </div>
+            <div class="status-badge" [attr.data-status]="ag.status">{{ ag.status }}</div>
             <div class="detalhes-historico">
               <h3>{{ ag.servicoNome }}</h3>
               <p><i class="fa-regular fa-calendar"></i> {{ ag.data | date:'dd/MM/yyyy' }} às {{ ag.horario }}</p>
-              <p *ngIf="ag.clienteTelefone"><i class="fa-solid fa-phone" style="font-size: 0.8rem;"></i> Contato: {{ ag.clienteTelefone }}</p>
-              
-              <!-- Se o cliente escreveu alguma observação nesse dia, ela aparece aqui embaixo -->
-              <p *ngIf="ag.observacao" style="font-style: italic; opacity: 0.85; margin-top: 4px;">
-                <i class="fa-regular fa-comment-dots"></i> Obs: "{{ ag.observacao }}"
-              </p>
-
-              <p class="valor-historico">Valor: {{ ag.preco | currency:'BRL':'symbol':'1.2-2' }}</p>
+              <p><i class="fa-regular fa-clock"></i> {{ ag.duracaoMinutos }} min · {{ ag.preco | currency:'BRL':'symbol':'1.2-2' }}</p>
+              <p *ngIf="ag.observacao"><i class="fa-regular fa-comment-dots"></i> {{ ag.observacao }}</p>
             </div>
-            
             <div class="acoes-historico">
-              <button class="btn-repetir" (click)="repetirServicoAnterior(ag)">
-                <i class="fa-solid fa-rotate-right"></i> Repetir serviço
-              </button>
-              
-              <button class="btn-cancelar" *ngIf="ag.status === 'Pendente'" (click)="cancelarAgendamento(ag.id)">
-                Cancelar vaga
-              </button>
+              <button class="btn-repetir" type="button" (click)="repetirServicoAnterior(ag)">Repetir serviço</button>
+              <button class="btn-cancelar" type="button" *ngIf="ag.status === 'Pendente'" (click)="cancelarAgendamento(ag.id)">Cancelar</button>
             </div>
           </div>
         </div>
 
-        <!-- Mensagem fofa que aparece se a lista de históricos estiver vazia -->
         <ng-template #semHistorico>
           <div class="sem-dados">
             <i class="fa-regular fa-calendar-times"></i>
-            <p>Você ainda não possui nenhum agendamento realizado.</p>
+            <p>Você ainda não possui agendamentos.</p>
           </div>
         </ng-template>
       </section>
-
     </div>
   </main>
 
-  <!-- Janelinha de sucesso que pula na tela quando o agendamento dá certo -->
   <div class="modal-overlay" *ngIf="mostrarModalConfirmacao" (click)="fecharModal()">
     <div class="modal-conteudo animated scaleIn" (click)="$event.stopPropagation()">
-      <div class="sucesso-icone-wrapper">
-        <i class="fa-regular fa-circle-check"></i>
-      </div>
-      <h3 class="modal-titulo-sucesso">Agendamento Confirme!</h3>
-      
+      <div class="sucesso-icone-wrapper"><i class="fa-regular fa-circle-check"></i></div>
+      <h3 class="modal-titulo-sucesso">Reserva confirmada</h3>
       <div class="modal-corpo-confirmacao">
-        <p>Olá <strong>{{ ultimoAgendamentoCriado?.clienteNome }}</strong>, sua vaga foi garantida com sucesso em nossa cadeira!</p>
+        <p>Olá <strong>{{ ultimoAgendamentoCriado?.clienteNome }}</strong>, sua vaga foi registrada.</p>
         <div class="resumo-dados">
           <p><strong>Serviço:</strong> {{ ultimoAgendamentoCriado?.servicoNome }}</p>
-          <p><strong>Contato:</strong> {{ ultimoAgendamentoCriado?.clienteTelefone }}</p>
-          
-          <!-- Se tiver observação no agendamento atual, mostra no comprovante também -->
-          <p *ngIf="ultimoAgendamentoCriado?.observacao"><strong>Obs:</strong> {{ ultimoAgendamentoCriado?.observacao }}</p>
-          
-          <p><strong>Data:</strong> {{ ultimoAgendamentoCriado?.data | date:'dd/MM/yyyy' }}</p>
-          <p><strong>Horário:</strong> às {{ ultimoAgendamentoCriado?.horario }}</p>
+          <p><strong>Data:</strong> {{ ultimoAgendamentoCriado?.data | date:'dd/MM/yyyy' }} às {{ ultimoAgendamentoCriado?.horario }}</p>
+          <p><strong>Duração:</strong> {{ ultimoAgendamentoCriado?.duracaoMinutos }} min</p>
           <p><strong>Valor:</strong> {{ ultimoAgendamentoCriado?.preco | currency:'BRL':'symbol':'1.2-2' }}</p>
         </div>
-        <p class="aviso-modal">* Lembramos que cancelamentos devem ser feitos com no mínimo 2h de antecedência.</p>
+        <p class="aviso-modal">Cancelamentos pelo cliente exigem pelo menos 2h de antecedência.</p>
       </div>
-
       <div class="modal-footer-sucesso">
         <button class="btn-principal" (click)="fecharModal()">Ver na minha agenda</button>
       </div>
     </div>
   </div>
-
 </div>

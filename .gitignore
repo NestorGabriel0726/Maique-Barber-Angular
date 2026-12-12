@@ -42,3 +42,13 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# .NET / API
+**/bin/
+**/obj/
+**/.vs/
+**/TestResults/
+**/appsettings.*.local.json
+**/secrets.json
+*.user
+*.suo

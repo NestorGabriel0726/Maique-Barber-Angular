@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router, RouterOutlet } from '@angular/router';
+import { Component, computed, Inject, PLATFORM_ID, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 
-// Importação de componentes criados
-import { Header } from './header/header'; 
+import { Header } from './header/header';
 import { Home } from './componentes/home/home';
 import { Servicos } from './componentes/servicos/servicos';
 import { Sobre } from './componentes/sobre/sobre';
@@ -16,7 +16,7 @@ import { Footer } from './footer/footer';
   selector: 'app-root',
   standalone: true,
   imports: [
-    CommonModule, 
+    CommonModule,
     RouterOutlet,
     Header,
     Home,
@@ -31,11 +31,22 @@ import { Footer } from './footer/footer';
   styleUrl: './app.css'
 })
 export class App {
-  
-  constructor(private router: Router) {}
+  private readonly url = signal('');
 
-  // se eu estiver no login ou no agendamento, some com o resto da landing page
-  isRotaAuxiliar(): boolean {
-    return this.router.url.includes('/login') || this.router.url.includes('/agendamento') || this.router.url.includes('/dashboard');
+  readonly isRotaAuxiliar = computed(() => {
+    const value = this.url();
+    return value.includes('/login') || value.includes('/agendamento') || value.includes('/dashboard');
+  });
+
+  constructor(
+    private router: Router,
+    @Inject(PLATFORM_ID) platformId: Object
+  ) {
+    this.url.set(this.router.url || '');
+    if (isPlatformBrowser(platformId)) {
+      this.router.events
+        .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+        .subscribe(e => this.url.set(e.urlAfterRedirects));
+    }
   }
 }

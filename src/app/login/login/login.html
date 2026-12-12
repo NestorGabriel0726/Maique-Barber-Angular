@@ -1,172 +1,125 @@
 <section class="login-secao">
-  <!-- Botão de Alternar Tema (Sincronizado) -->
   <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema">
     <i class="fa-solid" [ngClass]="isLightMode ? 'fa-sun' : 'fa-moon'"></i>
   </button>
 
   <div class="card-acesso animated fadeIn">
-    <!-- Header de Identificação -->
     <div class="header-acesso">
       <img src="imgs/logo preta.png" alt="Maique Barber Logo" class="logo-auth">
     </div>
 
-    <!-- ==========================================
-         FORMULÁRIO DE LOGIN
-         ========================================== -->
     <div *ngIf="estadoTela === 'login'" class="form-wrapper">
-      <h2 class="titulo-auth">Seja Bem-vindo</h2>
-      <p class="subtitulo-auth">Insira suas credenciais para acessar sua conta</p>
+      <h2 class="titulo-auth">Entrar na conta</h2>
+      <p class="subtitulo-auth">Use seu e-mail e senha para acessar o agendamento ou o painel.</p>
 
-      <form (ngSubmit)="executarLogin()" #loginForm="ngForm">
-        <div class="campo-grupo">
-          <label for="usuario">E-mail de Acesso</label>
-          <input 
-            type="email" 
-            id="usuario" 
-            name="usuario" 
-            [(ngModel)]="loginData.usuario" 
-            placeholder="exemplo@email.com" 
+      <div class="alerta-erro" *ngIf="erroGeral" role="alert">{{ erroGeral }}</div>
+
+      <form (ngSubmit)="executarLogin()" #loginForm="ngForm" novalidate>
+        <div class="campo-grupo" [class.campo-invalido]="errosCampo['usuario']">
+          <label for="usuario">E-mail de acesso</label>
+          <input
+            type="email"
+            id="usuario"
+            name="usuario"
+            [(ngModel)]="loginData.usuario"
+            placeholder="exemplo@email.com"
+            autocomplete="email"
             required>
+          <span class="msg-campo" *ngIf="errosCampo['usuario']">{{ errosCampo['usuario'] }}</span>
         </div>
 
-        <div class="campo-grupo">
+        <div class="campo-grupo" [class.campo-invalido]="errosCampo['senha']">
           <label for="senha">Senha</label>
-          <input 
-            type="password" 
-            id="senha" 
-            name="senha" 
-            [(ngModel)]="loginData.senha" 
-            placeholder="••••••••" 
+          <input
+            type="password"
+            id="senha"
+            name="senha"
+            [(ngModel)]="loginData.senha"
+            placeholder="••••••••"
+            autocomplete="current-password"
             required>
+          <span class="msg-campo" *ngIf="errosCampo['senha']">{{ errosCampo['senha'] }}</span>
         </div>
 
-        <button type="submit" class="btn-principal" [disabled]="!loginForm.form.valid">
-          Entrar
+        <button type="submit" class="btn-principal" [disabled]="carregando">
+          {{ carregando ? 'Entrando...' : 'Entrar' }}
         </button>
       </form>
 
-      <div class="divisor">
-        <span>ou acesse com</span>
-      </div>
-
-      <button class="btn-google" (click)="loginGoogle()">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google Icon">
-        Entrar com o Google
-      </button>
-
       <p class="link-alternativo">
-        Não possui uma conta? 
-        <a (click)="irParaCadastro()">Cadastre-se aqui</a>
+        Não possui uma conta?
+        <button type="button" class="link-acao" (click)="irParaCadastro()">Criar conta</button>
       </p>
     </div>
 
-    <!-- ==========================================
-         FORMULÁRIO DE CADASTRO
-         ========================================== -->
     <div *ngIf="estadoTela === 'cadastro'" class="form-wrapper">
-      <h2 class="titulo-auth">Criar Nova Conta</h2>
-      <p class="subtitulo-auth">Preencha os campos abaixo para iniciar sua experiência</p>
+      <h2 class="titulo-auth">Criar conta de cliente</h2>
+      <p class="subtitulo-auth">Preencha os dados para reservar horários na Maique Barber.</p>
 
-      <form (ngSubmit)="executarCadastro()" #cadastroForm="ngForm">
-        <div class="campo-grupo">
-          <label for="cad-nome">Nome Completo</label>
-          <input 
-            type="text" 
-            id="cad-nome" 
-            name="cad-nome" 
-            [(ngModel)]="cadastroData.nome" 
-            placeholder="Seu nome completo" 
-            required>
+      <div class="alerta-erro" *ngIf="erroGeral" role="alert">{{ erroGeral }}</div>
+
+      <form (ngSubmit)="executarCadastro()" #cadastroForm="ngForm" novalidate>
+        <div class="campo-grupo" [class.campo-invalido]="errosCampo['nome']">
+          <label for="cad-nome">Nome completo</label>
+          <input type="text" id="cad-nome" name="cad-nome" [(ngModel)]="cadastroData.nome" required>
+          <span class="msg-campo" *ngIf="errosCampo['nome']">{{ errosCampo['nome'] }}</span>
         </div>
 
-        <div class="campo-grupo">
+        <div class="campo-grupo" [class.campo-invalido]="errosCampo['email']">
           <label for="cad-email">E-mail</label>
-          <input 
-            type="email" 
-            id="cad-email" 
-            name="cad-email" 
-            [(ngModel)]="cadastroData.email" 
-            placeholder="exemplo@email.com" 
-            required>
+          <input type="email" id="cad-email" name="cad-email" [(ngModel)]="cadastroData.email" required>
+          <span class="msg-campo" *ngIf="errosCampo['email']">{{ errosCampo['email'] }}</span>
         </div>
 
-        <!-- Telefone / WhatsApp -->
-        <div class="campo-grupo">
-          <label for="cad-telefone">Telefone (DDD + Número)</label>
-          <input 
-            type="tel" 
-            id="cad-telefone" 
-            name="cad-telefone" 
-            [(ngModel)]="cadastroData.telefone" 
+        <div class="campo-grupo" [class.campo-invalido]="errosCampo['telefone']">
+          <label for="cad-telefone">Telefone (DDD + número)</label>
+          <input
+            type="tel"
+            id="cad-telefone"
+            name="cad-telefone"
+            [(ngModel)]="cadastroData.telefone"
             (input)="aplicarMascaraTelefone($event)"
-            placeholder="(11) 99999-9999" 
+            placeholder="(71) 99999-9999"
             maxlength="15"
             inputmode="tel"
             required>
+          <span class="msg-campo" *ngIf="errosCampo['telefone']">{{ errosCampo['telefone'] }}</span>
         </div>
 
-        <div class="campo-grupo">
+        <div class="campo-grupo" [class.campo-invalido]="errosCampo['senha']">
           <label for="cad-senha">Senha</label>
-          <input 
-            type="password" 
-            id="cad-senha" 
-            name="cad-senha" 
-            [(ngModel)]="cadastroData.senha" 
-            placeholder="Mínimo 6 caracteres" 
-            minlength="6"
-            required>
+          <input type="password" id="cad-senha" name="cad-senha" [(ngModel)]="cadastroData.senha" minlength="6" required>
+          <span class="msg-campo" *ngIf="errosCampo['senha']">{{ errosCampo['senha'] }}</span>
         </div>
 
-        <div class="campo-grupo">
-          <label for="cad-confirma">Confirmar Senha</label>
-          <input 
-            type="password" 
-            id="cad-confirma" 
-            name="cad-confirma" 
-            [(ngModel)]="cadastroData.confirmarSenha" 
-            placeholder="Repita a senha" 
-            required>
+        <div class="campo-grupo" [class.campo-invalido]="errosCampo['confirmarSenha']">
+          <label for="cad-confirma">Confirmar senha</label>
+          <input type="password" id="cad-confirma" name="cad-confirma" [(ngModel)]="cadastroData.confirmarSenha" required>
+          <span class="msg-campo" *ngIf="errosCampo['confirmarSenha']">{{ errosCampo['confirmarSenha'] }}</span>
         </div>
 
-        <!-- Checkbox de Políticas com Validação de Negócio -->
-        <div class="campo-checkbox">
-          <input 
-            type="checkbox" 
-            id="termos" 
-            name="termos" 
-            [(ngModel)]="cadastroData.aceitouTermos" 
-            required>
+        <div class="campo-checkbox" [class.campo-invalido]="errosCampo['termos']">
+          <input type="checkbox" id="termos" name="termos" [(ngModel)]="cadastroData.aceitouTermos" required>
           <label for="termos">
-            Li e aceito as políticas da <a (click)="abrirModal('lgpd'); $event.stopPropagation()">LGPD</a> 
-            e os <a (click)="abrirModal('termos'); $event.stopPropagation()">Termos de Uso</a>.
+            Li e aceito as políticas da
+            <a (click)="abrirModal('lgpd'); $event.stopPropagation()">LGPD</a>
+            e os
+            <a (click)="abrirModal('termos'); $event.stopPropagation()">Termos de Uso</a>.
           </label>
+          <span class="msg-campo" *ngIf="errosCampo['termos']">{{ errosCampo['termos'] }}</span>
         </div>
 
-        <!-- Botão habilitado apenas quando o formulário for válido -->
-        <button 
-          type="submit" 
-          class="btn-principal" 
-          [disabled]="!cadastroForm.form.valid || !cadastroData.aceitouTermos">
-          Criar Conta
+        <button type="submit" class="btn-principal" [disabled]="carregando">
+          {{ carregando ? 'Criando conta...' : 'Criar conta' }}
         </button>
       </form>
 
-      <div class="divisor">
-        <span>ou registre-se com</span>
-      </div>
-
-      <button class="btn-google" (click)="loginGoogle()">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google Icon">
-        Registrar com o Google
-      </button>
-
       <p class="link-alternativo">
-        Já possui uma conta? 
-        <a (click)="irParaLogin()">Faça login aqui</a>
+        Já possui uma conta?
+        <button type="button" class="link-acao" (click)="irParaLogin()">Fazer login</button>
       </p>
     </div>
 
-    <!-- Botão de Retorno do rodapé do card -->
     <div class="footer-acesso">
       <button class="btn-retornar" (click)="retornarAoSite()">
         <i class="fa-solid fa-arrow-left-long"></i> Voltar ao site principal
@@ -175,38 +128,30 @@
   </div>
 </section>
 
-<!-- ==========================================
-     JANELAS MODAIS (LGPD & TERMOS DE USO)
-     ========================================== -->
 <div class="modal-overlay" *ngIf="modalAtivo !== null" (click)="fecharModal()">
   <div class="modal-conteudo animated scaleIn" (click)="$event.stopPropagation()">
-    <button class="modal-fechar" (click)="fecharModal()">&times;</button>
-    
-    <!-- Conteúdo Modal: LGPD -->
+    <button class="modal-fechar" (click)="fecharModal()" aria-label="Fechar">&times;</button>
+
     <div *ngIf="modalAtivo === 'lgpd'">
       <h3 class="modal-titulo">Política de Proteção de Dados (LGPD)</h3>
       <div class="modal-texto">
-        <p>Em conformidade com a <strong>Lei Geral de Proteção de Dados (Lei nº 13.709/18)</strong>, declaramos que a Barbearia Maique Barber coleta e processa seus dados pessoais apenas para fins de agendamento de horários, envio de confirmações e segurança operacional de sua conta.</p>
-        <p>Seus dados cadastrados (nome, e-mail, telefone e dados de agendamento) são criptografados de ponta a ponta e jamais serão comercializados ou compartilhados com terceiros sem consentimento prévio por escrito.</p>
-        <p>A qualquer momento você tem o direito de solicitar a alteração, anonimização ou exclusão definitiva do seu cadastro da nossa base de dados ativa enviando uma solicitação ao suporte do nosso sistema.</p>
+        <p>Em conformidade com a Lei Geral de Proteção de Dados, a Maique Barber processa nome, e-mail e telefone apenas para agendamento e operação da conta.</p>
+        <p>Dados fictícios de demonstração não devem incluir informações reais de clientes.</p>
       </div>
     </div>
 
-    <!-- Conteúdo Modal: Termos de Uso -->
     <div *ngIf="modalAtivo === 'termos'">
       <h3 class="modal-titulo">Termos e Condições de Uso</h3>
       <div class="modal-texto">
-        <p>Ao se registrar no sistema Maique Barber, você concorda em cumprir e respeitar os seguintes termos operacionais:</p>
         <ul>
-          <li><strong>Agendamento Responsável:</strong> Você se compromete a comparecer aos horários marcados ou efetuar o cancelamento prévio de suas reservas com no mínimo 2 horas de antecedência.</li>
-          <li><strong>Veracidade de Cadastro:</strong> Todos os dados pessoais inseridos devem ser reais e pertencentes a você, não sendo permitido o uso de contas falsas ou de terceiros sob pena de banimento.</li>
-          <li><strong>Direito de Recusa:</strong> O estabelecimento reserva-se o direito de suspender cadastros de usuários reincidentes em faltas injustificadas.</li>
+          <li><strong>Cancelamento:</strong> o cliente pode cancelar com pelo menos 2 horas de antecedência.</li>
+          <li><strong>Cadastro:</strong> use apenas dados fictícios nesta demo do TCC.</li>
         </ul>
       </div>
     </div>
 
     <div class="modal-footer">
-      <button class="btn-principal" (click)="fecharModal()">Compreendi os Termos</button>
+      <button class="btn-principal" (click)="fecharModal()">Compreendi</button>
     </div>
   </div>
 </div>

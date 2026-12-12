@@ -1,17 +1,47 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 
-import { Agendamento } from './agendamento';
+import { AgendamentoComponent } from './agendamento';
+import { AuthService } from '../login/auth.service';
+import { AgendaService } from '../core/agenda.service';
 
-describe('Agendamento', () => {
-  let component: Agendamento;
-  let fixture: ComponentFixture<Agendamento>;
+describe('AgendamentoComponent', () => {
+  let component: AgendamentoComponent;
+  let fixture: ComponentFixture<AgendamentoComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Agendamento],
+      imports: [AgendamentoComponent],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: AuthService,
+          useValue: {
+            getUsuarioLogado: () => ({ nome: 'Demo', email: 'd@e.com', telefone: '(71) 99999-9999', papel: 'Cliente' }),
+            isLogado: () => true,
+            isCliente: () => true,
+            atualizarPerfil: () => of({})
+          }
+        },
+        {
+          provide: AgendaService,
+          useValue: {
+            listarServicos: () => of([]),
+            historicoCliente: () => of([]),
+            disponibilidade: () => of({ data: '', horarios: [] }),
+            criarAgendamento: () => of({}),
+            cancelarAgendamento: () => of(void 0)
+          }
+        }
+      ]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Agendamento);
+    fixture = TestBed.createComponent(AgendamentoComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

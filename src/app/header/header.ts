@@ -49,6 +49,15 @@ export class Header {
     return this.authService.isLogado();
   }
 
+  ehBarbeiro(): boolean {
+    return this.authService.isBarbeiro();
+  }
+
+  destinoAcesso(): string {
+    if (!this.estaLogado()) return '/login';
+    return this.ehBarbeiro() ? '/dashboard' : '/agendamento';
+  }
+
   // Executa o Logout e navega para a Home
   logout() {
     this.fecharMenu();
