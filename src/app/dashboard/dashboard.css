@@ -1,15 +1,15 @@
 /* ==========================================
    VARIÁVEIS DE AMBIENTE (CORES E TRANSIÇÕES)
    ========================================== */
-:root {
-  --bg-principal: #121214;
-  --bg-card: #1c1c1e;
-  --bg-input: #252529;
+.dashboard-secao {
+  --bg-principal: #071b39;
+  --bg-card: #11284b;
+  --bg-input: #142d53;
   --texto-claro: #ffffff;
-  --texto-mutado: #a1a1aa;
-  --cor-borda: #2e2e33;
-  --primaria: #cca43b;
-  --primaria-hover: #b38f2e;
+  --texto-mutado: #bccbe1;
+  --cor-borda: #466080;
+  --primaria: var(--mb-link);
+  --primaria-hover: var(--mb-link);
   --pendente: #e1b12c;
   --concluido: #4cd137;
   --cancelado: #e84118;
@@ -27,11 +27,11 @@
 
 /* Modo Claro */
 .dashboard-secao.light-mode {
-  --bg-principal: #f5f6fa;
+  --bg-principal: #f5f4f2;
   --bg-card: #ffffff;
-  --bg-input: #f1f2f6;
-  --texto-claro: #2f3640;
-  --texto-mutado: #718093;
+  --bg-input: #e8edf5;
+  --texto-claro: #02143c;
+  --texto-mutado: #465775;
   --cor-borda: #e8eaed;
 
   /* Cores adaptadas para os botões de ação no Modo Claro */
@@ -210,7 +210,7 @@
 }
 
 .faturamento .metrica-icone {
-  background: rgba(204, 164, 59, 0.1);
+  background: rgba(91, 126, 181, 0.1);
   color: var(--primaria);
 }
 
@@ -663,6 +663,15 @@
 }
 
 button:focus-visible, input:focus-visible {
-  outline: 2px solid #c9a227;
+  outline: 2px solid var(--mb-focus);
   outline-offset: 2px;
 }
+
+.dashboard-secao { font-family: var(--mb-sans); }
+.mb-painel-marca { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.mb-painel-marca img { display: block; width: 52px; height: 52px; flex: none; border-radius: 50%; }
+.boas-vindas h1 { font: 500 clamp(1.8rem, 4vw, 3.25rem)/1 var(--mb-display); letter-spacing: -.022em; }
+.card-metrica, .filtro-painel, .tabela-painel, .card-agenda {
+  border-radius: 0; box-shadow: none; border-color: var(--mb-line);
+}
+.btn-atualizar { background: var(--mb-action); color: var(--mb-action-ink); border-radius: 0; min-height: 46px; }

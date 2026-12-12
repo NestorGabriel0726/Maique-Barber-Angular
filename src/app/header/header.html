@@ -1,53 +1,27 @@
-<header [class.header-escondido]="isHeaderEscondido">
-  <nav>
-    <div class="logo">
-      <a href="#home" (click)="fecharMenu()">
-        <img src="imgs/logo preta.png" alt="Maique Barber Logo">
-      </a>
-    </div>
-
-    <button class="menu-toggle" aria-label="Abrir Menu" (click)="toggleMenu()">
-      <i class="fa-solid" [class.fa-bars]="!isMenuAberto" [class.fa-xmark]="isMenuAberto"></i>
+<header class="mb-header">
+  <nav class="wrap" aria-label="Navegação principal">
+    <a class="mb-brand" href="#home" (click)="fecharMenu()" aria-label="Maique Barber, início">
+      <img src="imgs/maique-barber-logo.jpg" alt="" width="52" height="52">
+      <span>Maique Barber</span>
+    </a>
+    <button class="menu-toggle" type="button" [attr.aria-label]="isMenuAberto ? 'Fechar menu' : 'Abrir menu'" [attr.aria-expanded]="isMenuAberto" aria-controls="menu-principal" (click)="toggleMenu()">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path [attr.d]="isMenuAberto ? 'M6 6l12 12M18 6L6 18' : 'M3 6h18M3 12h18M3 18h18'"/></svg>
     </button>
-
-    <ul class="nav-links" [class.active]="isMenuAberto">
-      <li><a href="#home" (click)="fecharMenu()">HOME</a></li>
-      <li><a href="#servicos" (click)="fecharMenu()">SERVIÇOS</a></li>
-      <li><a href="#sobre" (click)="fecharMenu()">SOBRE NÓS</a></li>
-      <li><a href="#galeria" (click)="fecharMenu()">GALERIA</a></li>
-      <li><a href="#depoimentos" (click)="fecharMenu()">DEPOIMENTOS</a></li>
-      <li><a href="#contato" (click)="fecharMenu()">CONTATO</a></li>
-      
-      <!-- Botão Dinâmico de Login / Agendamento / Painel -->
-      <li>
-        <button
-          [class]="estaLogado() ? 'nav-btn-agendar' : 'nav-btn-login'"
-          [routerLink]="destinoAcesso()"
-          (click)="fecharMenu()">
-          <ng-container *ngIf="!estaLogado()">
-            <i class="fa-solid fa-right-to-bracket"></i> Entrar / Cadastrar
-          </ng-container>
-          <ng-container *ngIf="estaLogado() && !ehBarbeiro()">
-            <i class="fa-regular fa-calendar-check"></i> Agendar agora
-          </ng-container>
-          <ng-container *ngIf="estaLogado() && ehBarbeiro()">
-            <i class="fa-solid fa-clipboard-list"></i> Painel
-          </ng-container>
-        </button>
-      </li>
-
-      <!-- Botão de Logout (Aparece apenas quando logado) -->
-      <li *ngIf="estaLogado()">
-        <button class="nav-btn-logout" (click)="logout()">
-          <i class="fa-solid fa-right-from-bracket"></i> Sair
-        </button>
-      </li>
-
-      <li>
-        <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema">
-          <i class="fa-solid" [ngClass]="isLightMode ? 'fa-sun' : 'fa-moon'"></i>
-        </button>
-      </li>
+    <ul id="menu-principal" class="nav-links" [class.active]="isMenuAberto">
+      <li><a href="#servicos" (click)="fecharMenu()">Serviços</a></li>
+      <li><a href="#sobre" (click)="fecharMenu()">Barbearia</a></li>
+      <li><a href="#galeria" (click)="fecharMenu()">Galeria</a></li>
+      <li><a href="#contato" (click)="fecharMenu()">Localização</a></li>
+      <li><a class="mb-btn btn btn--primary" [routerLink]="destinoAcesso()" (click)="fecharMenu()">
+        {{ estaLogado() ? (ehBarbeiro() ? 'Painel' : 'Minha agenda') : 'Entrar' }}
+      </a></li>
+      <li *ngIf="estaLogado()"><button type="button" class="mb-text-btn" (click)="logout()">Sair</button></li>
+      <li><button type="button" class="mb-icon-btn" (click)="toggleTheme()" [attr.aria-label]="isLightMode ? 'Usar tema escuro' : 'Usar tema claro'">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path *ngIf="isLightMode" d="M20.9 13.4A9 9 0 0 1 10.6 3.1 9 9 0 1 0 20.9 13.4Z"/>
+          <g *ngIf="!isLightMode"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g>
+        </svg>
+      </button></li>
     </ul>
   </nav>
 </header>

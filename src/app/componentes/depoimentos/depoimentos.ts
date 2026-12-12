@@ -1,5 +1,5 @@
-import { Component, OnInit, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 interface Depoimento {
   nome: string;
@@ -13,7 +13,7 @@ interface Depoimento {
   templateUrl: './depoimentos.html',
   styleUrl: './depoimentos.css'
 })
-export class Depoimentos implements OnInit, OnDestroy {
+export class Depoimentos {
   
   depoimentos: Depoimento[] = [
     {
@@ -34,61 +34,4 @@ export class Depoimentos implements OnInit, OnDestroy {
     }
   ];
 
-  slideAtivo = 0;
-  private autoPlayInterval: any = null;
-
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
-
-  ngOnInit() {
-    this.iniciarAutoPlay();
-  }
-
-  ngOnDestroy() {
-    this.pararAutoPlay();
-  }
-
-  proximo() {
-    this.slideAtivo = (this.slideAtivo + 1) % this.depoimentos.length;
-  }
-
-  anterior() {
-    this.slideAtivo = this.slideAtivo === 0 ? this.depoimentos.length - 1 : this.slideAtivo - 1;
-  }
-
-  irParaSlide(index: number) {
-    this.slideAtivo = index;
-    this.reiniciarAutoPlay();
-  }
-
-  // Avança manualmente quando clicado nas setas (reinicia o tempo para dar tempo ao usuário ler)
-  cliqueProximo() {
-    this.proximo();
-    this.reiniciarAutoPlay();
-  }
-
-  cliqueAnterior() {
-    this.anterior();
-    this.reiniciarAutoPlay();
-  }
-
-  private iniciarAutoPlay() {
-    if (isPlatformBrowser(this.platformId)) {
-      this.pararAutoPlay(); // Garante que não há outro intervalo rodando em paralelo
-      this.autoPlayInterval = setInterval(() => {
-        this.proximo();
-      }, 5000); // 5 segundos
-    }
-  }
-
-  private pararAutoPlay() {
-    if (this.autoPlayInterval) {
-      clearInterval(this.autoPlayInterval);
-      this.autoPlayInterval = null;
-    }
-  }
-
-  private reiniciarAutoPlay() {
-    this.pararAutoPlay();
-    this.iniciarAutoPlay();
-  }
 }

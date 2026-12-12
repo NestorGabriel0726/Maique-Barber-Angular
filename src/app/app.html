@@ -1,13 +1,14 @@
 <ng-container *ngIf="!isRotaAuxiliar(); else rotaAuxiliar">
+  <a class="mb-skip" href="#conteudo">Pular para o conteúdo</a>
   <app-header></app-header>
 
-  <main>
+  <main id="conteudo" tabindex="-1">
     <app-home></app-home>
+    <app-contato></app-contato>
     <app-servicos></app-servicos>
     <app-sobre></app-sobre>
     <app-galeria></app-galeria>
     <app-depoimentos></app-depoimentos>
-    <app-contato></app-contato>
   </main>
 
   <app-footer></app-footer>

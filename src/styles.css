@@ -1,130 +1,84 @@
-/* You can add global styles to this file, and also import other style files */
-/* ==========================================================================
-   1. FONTES, VARIÁVEIS E CONFIGURAÇÕES BASE (GLOBAL)
-   ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Oswald:wght@500;700&display=swap');
-
+/* Paleta extraída da marca. A interface usa um azul de ação distinto do azul do logotipo. */
 :root {
-    --primaria: #bc945c;
-    --escura: #0a0a0a;
-    --cinza-card: #161616;
-    --texto: #ffffff;
-    --transicao: all 0.3s ease-in-out;
+  --mb-navy: #02143c;
+  --mb-paper: #f5f4f2;
+  --mb-display: 'Newsreader', Georgia, serif;
+  --mb-sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --mb-gutter: clamp(18px, 5.2vw, 72px);
+  --mb-header: 76px;
+  --mb-bg: #071b39;
+  --mb-surface: #11284b;
+  --mb-ink: #f5f4f2;
+  --mb-muted: #bccbe1;
+  --mb-line: #466080;
+  --mb-link: #b8d4ff;
+  --mb-action: #b8d4ff;
+  --mb-action-ink: #02143c;
+  --mb-focus: #8ebdff;
+  --font-display: var(--mb-display);
+  --font-text: var(--mb-sans);
+  --ink: var(--mb-ink);
+  --bg: var(--mb-bg);
+  --t-h2: clamp(2.55rem, 4.5vw, 4.85rem);
+  --display-weight: 500;
+  --display-tracking: -.035em;
+  --accent: var(--mb-link);
+  --muted: var(--mb-muted);
+  --primaria: var(--mb-link);
+  --escura: var(--mb-bg);
+  --cinza-card: var(--mb-surface);
+  --texto: var(--mb-ink);
+  --transicao: color .18s ease, background-color .18s ease, transform .18s ease, border-color .18s ease;
+  color-scheme: dark;
 }
-
-/* Inversão de cores para o Light Mode mantendo os nomes das variáveis */
 body.light-mode {
-    --escura: #f5f5f5;       /* Fundo principal passa a ser claro */
-    --cinza-card: #ffffff;   /* Os cards passam a ser brancos */
-    --texto: #111111;        /* O texto passa a ser escuro */
+  --mb-bg: #f5f4f2;
+  --mb-surface: #e8edf5;
+  --mb-ink: #02143c;
+  --mb-muted: #465775;
+  --mb-line: #b9c7da;
+  --mb-link: #214a85;
+  --mb-action: #214a85;
+  --mb-action-ink: #f5f4f2;
+  --mb-focus: #214a85;
+  color-scheme: light;
 }
-
-* { 
-    margin: 0; 
-    padding: 0; 
-    box-sizing: border-box; 
-    scroll-behavior: smooth; 
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--mb-header) + 12px); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 400 1rem/1.55 var(--mb-sans); background: var(--mb-bg); color: var(--mb-ink); }
+button, input, textarea, select { font: inherit; }
+a { color: var(--mb-link); text-underline-offset: .22em; }
+a:hover { text-decoration-thickness: 2px; }
+button:not(:disabled) { cursor: pointer; }
+:where(a, button, input, select, textarea):focus-visible { outline: 3px solid var(--mb-focus); outline-offset: 3px; }
+:where(h1,h2,h3,p) { overflow-wrap: break-word; }
+.wrap { width: min(1200px, calc(100% - 2 * var(--mb-gutter))); margin-inline: auto; }
+.mb-section { padding-block: clamp(56px, 9vw, 126px); }
+.mb-section h2 { font: 500 clamp(2.55rem, 4.5vw, 4.85rem)/.98 var(--mb-display); letter-spacing: -.035em; text-wrap: balance; }
+.mb-kicker { margin: 0; color: var(--mb-muted); text-transform: uppercase; font-size: .76rem; font-weight: 650; letter-spacing: .13em; }
+.mb-btn, .mb-icon-btn, .mb-text-btn, .mb-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: .6em;
+  min-height: 46px; font-weight: 650; transition: var(--transicao);
 }
-
-body {
-    font-family: 'Montserrat', sans-serif;
-    background-color: var(--escura);
-    color: var(--texto);
-    line-height: 1.6;
-    padding-top: 100px; /* Compensa o espaço do header fixo */
-    overflow-x: hidden;
-    transition: background-color 0.3s ease, color 0.3s ease; /* Transição suave ao mudar o tema */
+.mb-btn { background: var(--mb-action); color: var(--mb-action-ink); border: 1px solid transparent; padding: .65rem 1.15rem; text-decoration: none; }
+.mb-btn:hover { transform: translateY(-2px); }
+.mb-btn:active { transform: translateY(1px); }
+.mb-icon-btn { min-width: 46px; border: 1px solid var(--mb-line); background: transparent; color: var(--mb-ink); }
+.mb-text-btn { padding: 0 .5em; border: 0; background: transparent; color: var(--mb-ink); }
+.mb-link { color: var(--mb-link); }
+.mb-skip { position: fixed; z-index: 100; top: 8px; left: 8px; padding: .6rem 1rem; background: var(--mb-action); color: var(--mb-action-ink); transform: translateY(-160%); }
+.mb-skip:focus { transform: none; }
+.mb-app-marca { display: inline-flex; gap: 12px; align-items: center; text-decoration: none; min-width: 0; color: inherit; }
+.mb-app-marca img { display: block; flex: none; width: 48px; height: 48px; border-radius: 50%; }
+.mb-app-marca strong { display: block; font: 600 1.35rem/1.1 var(--mb-display); }
+.mb-app-marca span { display: block; font-size: .85rem; color: var(--mb-muted); }
+@media (max-width: 850px) { :root { --mb-header: 66px; } }
+@media (max-width: 500px) { .mb-hero-acao .mb-btn { width: 100%; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter] .mb-hero-texto { animation: mb-enter .52s ease-out both; }
+  @keyframes mb-enter { from { opacity: .5; transform: translateY(9px); } to { opacity: 1; transform: none; } }
 }
-
-/* ==========================================================================
-   2. SEÇÕES, UTILIÁRIOS E BOTOES REUTILIZÁVEIS (GLOBAL)
-   ========================================================================== */
-section { 
-    padding: 100px 20px; 
-    max-width: 1200px; 
-    margin: 0 auto; 
-}
-
-h2 {
-    font-family: 'Oswald', sans-serif;
-    font-size: 2.8rem;
-    margin-bottom: 50px;
-    text-align: center;
-    text-transform: uppercase;
-    color: var(--primaria);
-}
-
-/* Elementos de Botões Reaproveitáveis */
-.btn-principal-home, .btn-tabela {
-    display: inline-block;
-    background-color: var(--primaria);
-    color: white;
-    border: 2px solid var(--primaria);
-    padding: 18px 40px;
-    font-family: 'Oswald', sans-serif;
-    font-size: 1.1rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    text-decoration: none;
-    cursor: pointer;
-    border-radius: 4px;
-    transition: var(--transicao);
-    letter-spacing: 1px;
-    text-align: center;
-}
-
-.btn-principal-home:hover, .btn-tabela:hover {
-    background-color: transparent;
-    color: var(--primaria);
-    transform: scale(1.05);
-    box-shadow: 0 0 20px rgba(188, 148, 92, 0.4);
-}
-
-/* ==========================================================================
-   SCROLLBAR PERSONALIZADO E ELEGANTE (GLOBAL)
-   ========================================================================== */
-
-/* Garante que qualquer rolagem de âncora (como os botões que deslizam) seja suave */
-html {
-  scroll-behavior: smooth;
-}
-
-/* --- Para navegadores Webkit (Chrome, Safari, Edge, Opera) --- */
-
-/* 1. Define a largura da barra de rolagem */
-::-webkit-scrollbar {
-  width: 10px; /* Largura ideal: nem muito grossa, nem muito fina */
-  height: 10px; /* Altura para rolagem horizontal (caso apareça) */
-}
-
-/* 2. O "trilho" por onde a barra desliza */
-::-webkit-scrollbar-track {
-  background: #0a0a0a; /* O mesmo preto profundo do fundo do seu site */
-}
-
-/* 3. A "barra" que o usuário arrasta (o cursor) */
-::-webkit-scrollbar-thumb {
-  background-color: #bc945c; /* O dourado/bronze característico da sua marca */
-  border-radius: 10px; /* Deixa as bordas arredondadas e modernas */
-  
-  /* Truque de mestre: uma borda da mesma cor do fundo para criar um "respiro" visual */
-  border: 2px solid #0a0a0a; 
-}
-
-/* 4. Efeito ao passar o mouse na barra */
-::-webkit-scrollbar-thumb:hover {
-  background-color: #dcb37a; /* Um dourado levemente mais brilhante para dar feedback */
-}
-
-
-/* --- Para o Firefox (que usa um padrão diferente dos outros) --- */
-html {
-  scrollbar-width: thin; /* Deixa a barra fina */
-  scrollbar-color: #bc945c #0a0a0a; /* Formato: [Cor do Cursor] [Cor do Trilho] */
-}
-
-/* Media Query Global de Estrutura do Corpo */
-@media (max-width: 768px) {
-    body { padding-top: 160px; }
-    .card { flex: 1 1 100%; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

@@ -1,50 +1,12 @@
-<section id="depoimentos" class="depoimentos-secao">
-  <div class="container">
-    <h2 class="titulo-secao">O Que Dizem Nossos Clientes</h2>
-    <p class="subtitulo-secao">A satisfação de quem vive a experiência Maique Barber no dia a dia.</p>
-
-    <div class="carrossel-container">
-      
-      <!-- Seta de Navegação: Anterior -->
-      <button class="nav-btn prev" (click)="cliqueAnterior()" aria-label="Depoimento anterior">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-
-      <!-- Janela Visível do Carrossel -->
-      <div class="carrossel-viewport">
-        <!-- Trilho deslizante -->
-        <div class="carrossel-trilho" [style.transform]="'translateX(-' + (slideAtivo * 100) + '%)'">
-          
-          <!-- Card de Depoimento -->
-          <div class="depoimento-card" *ngFor="let dep of depoimentos; let i = index" [class.ativo]="i === slideAtivo">
-            <div class="aspas">“</div>
-            <p class="depoimento-texto">{{ dep.texto }}</p>
-
-            <div class="cliente-info">
-              <h4 class="cliente-nome">{{ dep.nome }}</h4>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Seta de Navegação: Próximo -->
-      <button class="nav-btn next" (click)="cliqueProximo()" aria-label="Próximo depoimento">
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-
+<section id="depoimentos" class="mb-section" aria-labelledby="depoimentos-titulo">
+  <div class="wrap">
+    <p class="mb-kicker">Depoimentos</p>
+    <h2 id="depoimentos-titulo">Quem já passou pela cadeira</h2>
+    <div class="mb-depoimentos">
+      <figure *ngFor="let dep of depoimentos">
+        <blockquote>{{ dep.texto }}</blockquote>
+        <figcaption>{{ dep.nome }}</figcaption>
+      </figure>
     </div>
-
-    <!-- Indicadores (Bolinhas de controle) -->
-    <div class="indicadores">
-      <button 
-        *ngFor="let dep of depoimentos; let i = index" 
-        class="ponto" 
-        [class.ativo]="i === slideAtivo" 
-        (click)="irParaSlide(i)"
-        [aria-label]="'Ir para depoimento ' + (i + 1)">
-      </button>
-    </div>
-
   </div>
 </section>

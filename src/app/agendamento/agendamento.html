@@ -1,7 +1,8 @@
 <div class="agendamento-secao" [class.light-mode]="isLightMode">
   <header class="agendamento-header">
-    <button class="btn-retornar" (click)="retornarAoSite()">
-      <i class="fa-solid fa-arrow-left"></i> Voltar ao site
+    <button type="button" class="mb-app-marca btn-retornar" (click)="retornarAoSite()" aria-label="Maique Barber, voltar ao site">
+      <img src="imgs/maique-barber-logo.jpg" alt="" width="48" height="48">
+      <span><strong>Maique Barber</strong><span>Voltar ao site</span></span>
     </button>
     <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema">
       <i class="fa-solid" [ngClass]="isLightMode ? 'fa-moon' : 'fa-sun'"></i>
@@ -23,7 +24,7 @@
                 <i class="fa-regular fa-user"></i>
                 <span>{{ clienteNome }}</span>
               </div>
-              <input *ngIf="editandoPerfil" class="input-ativo" [(ngModel)]="clienteNome" name="nomePerfil">
+              <input *ngIf="editandoPerfil" class="input-ativo" [(ngModel)]="clienteNome" name="nomePerfil" aria-label="Seu nome">
               <button type="button" class="btn-secundario" (click)="editandoPerfil ? salvarPerfil() : editandoPerfil = true" [disabled]="carregando">
                 {{ editandoPerfil ? 'Salvar perfil' : 'Editar perfil' }}
               </button>
@@ -33,7 +34,8 @@
           <div class="campo-grupo">
             <label for="telefone">Telefone com DDD</label>
             <input
-              type="text"
+              type="tel"
+              autocomplete="tel"
               id="telefone"
               name="telefone"
               class="input-ativo"

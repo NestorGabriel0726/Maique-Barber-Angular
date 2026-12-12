@@ -1,37 +1,9 @@
-/* ==========================================================================
-   FOOTER - ESTILOS EXCLUSIVOS DO COMPONENTE
-   ========================================================================== */
-footer {
-    background: var(--cinza-card); /* Fundo dinâmico para encaixe de tema perfeito */
-    padding: 30px 20px;
-    text-align: center;
-    border-top: 2px solid var(--primaria);
-    transition: var(--transicao);
-}
-
-.social-links {
-    margin-top: 15px;
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-}
-
-/* Estilo do link que envolve o ícone e o texto */
-.instagram-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--primaria);
-    text-decoration: none;
-    font-weight: bold;
-    transition: var(--transicao);
-}
-
-.instagram-link i {
-    font-size: 1.8rem;
-}
-
-.instagram-link:hover {
-    color: var(--texto); /* Muda dinamicamente dependendo do tema ativo */
-    transform: scale(1.05);
-}
+.mb-footer { color: var(--mb-paper); background: var(--mb-navy); padding: clamp(32px, 6vw, 76px) 0 24px; }
+.mb-footer-main { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding-bottom: 26px; }
+.mb-footer-brand { display: flex; gap: 16px; align-items: center; }
+.mb-footer-brand img { width: clamp(70px, 9vw, 116px); height: auto; display: block; }
+.mb-footer .mb-kicker { color: #b6c6e0; }
+.mb-footer-title { font: 500 clamp(1.7rem, 4vw, 3.25rem)/1 var(--mb-display); margin: 8px 0 0; }
+.mb-footer nav { display: flex; gap: 6px 20px; flex-wrap: wrap; }
+.mb-footer a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; }
+.mb-footer-legal { border-top: 1px solid #405677; color: #b6c6e0; padding-top: 18px; margin: 0; font-size: .875rem; }

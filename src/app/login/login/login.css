@@ -6,7 +6,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle, rgba(var(--escura), 0.92) 0%, var(--escura) 100%);
+    background: var(--mb-bg);
     padding: 30px 15px;
     position: relative;
     transition: background-color 0.3s ease;
@@ -14,7 +14,7 @@
 
 /* Sincronização do Light Mode */
 :host-context(body.light-mode) .login-secao {
-    background: radial-gradient(circle, #fcfcfc 0%, #ececec 100%);
+    background: var(--mb-bg);
 }
 
 /* ==========================================================================
@@ -22,7 +22,7 @@
    ========================================================================== */
 .card-acesso {
     background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(188, 148, 92, 0.2);
+    border: 1px solid rgba(91, 126, 181, 0.2);
     border-radius: 16px;
     width: 100%;
     max-width: 450px;
@@ -34,7 +34,7 @@
 
 :host-context(body.light-mode) .card-acesso {
     background: #ffffff;
-    border-color: rgba(188, 148, 92, 0.3);
+    border-color: rgba(91, 126, 181, 0.3);
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
 }
 
@@ -49,15 +49,13 @@
     transition: var(--transicao);
 }
 
-:host-context(body.light-mode) .logo-auth {
-    content: url('/imgs/MAIQUE BARBER.png'); /* Altera para a versão da logo preta no tema claro */
-}
+
 
 /* ==========================================================================
    ESTILOS DE TEXTO E FORMULÁRIOS
    ========================================================================== */
 .titulo-auth {
-    font-family: 'Oswald', sans-serif;
+    font-family: var(--mb-display);
     font-size: 1.8rem;
     color: var(--primaria);
     text-transform: uppercase;
@@ -108,7 +106,7 @@
 
 .campo-grupo input:focus {
     border-color: var(--primaria);
-    box-shadow: 0 0 8px rgba(188, 148, 92, 0.25);
+    box-shadow: 0 0 8px rgba(91, 126, 181, 0.25);
 }
 
 /* Checkbox da LGPD */
@@ -159,7 +157,7 @@
     background: var(--texto);
     color: var(--escura) !important;
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(188, 148, 92, 0.3);
+    box-shadow: 0 5px 15px rgba(91, 126, 181, 0.3);
 }
 
 .btn-principal:disabled {
@@ -345,12 +343,12 @@
 }
 
 .modal-titulo {
-    font-family: 'Oswald', sans-serif;
+    font-family: var(--mb-display);
     font-size: 1.5rem;
     color: var(--primaria);
     text-transform: uppercase;
     margin-bottom: 20px;
-    border-bottom: 1px solid rgba(188, 148, 92, 0.2);
+    border-bottom: 1px solid rgba(91, 126, 181, 0.2);
     padding-bottom: 10px;
 }
 
@@ -458,7 +456,7 @@
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-    outline: 2px solid #c9a227;
+    outline: 2px solid var(--mb-focus);
     outline-offset: 2px;
 }
 
@@ -482,3 +480,19 @@ textarea:focus-visible {
         padding: 25px 20px;
     }
 }
+/* Acesso: a marca abre a tela, as ações continuam no formulário. */
+.login-secao { padding: clamp(22px, 6vw, 74px) var(--mb-gutter); }
+.card-acesso, :host-context(body.light-mode) .card-acesso {
+  max-width: 500px; padding: clamp(22px, 5vw, 48px);
+  border-radius: 0; border-color: var(--mb-line);
+  background: var(--mb-surface); backdrop-filter: none; box-shadow: none;
+}
+.header-acesso { margin-bottom: 20px; }
+.header-acesso .mb-app-marca { gap: 13px; }
+.header-acesso .logo-auth { width: 72px; height: 72px; max-width: none; margin: 0; object-fit: cover; }
+.titulo-auth { font: 500 clamp(2.2rem, 4.4vw, 3.45rem)/1 var(--mb-display); text-transform: none; letter-spacing: -.03em; color: var(--mb-ink); }
+.subtitulo-auth { color: var(--mb-muted); }
+.btn-principal, .btn-principal:hover:not(:disabled) {
+  background: var(--mb-action); color: var(--mb-action-ink); border-radius: 0; min-height: 46px;
+}
+.link-acao { min-height: 44px; }

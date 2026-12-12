@@ -1,8 +1,11 @@
 <div class="dashboard-secao" [class.light-mode]="isLightMode">
   <header class="dashboard-header">
-    <div class="boas-vindas">
+    <div class="boas-vindas mb-painel-marca">
+      <img src="imgs/maique-barber-logo.jpg" alt="Maique Barber" width="52" height="52">
+      <div>
       <h1>Painel do barbeiro</h1>
       <p>Bem-vindo de volta, <strong>{{ barbeiroNome }}</strong></p>
+      </div>
     </div>
     <div class="acoes-topo">
       <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema">
