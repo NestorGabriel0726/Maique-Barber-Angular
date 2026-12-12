@@ -1,12 +1,19 @@
 <section id="depoimentos" class="mb-section" aria-labelledby="depoimentos-titulo">
   <div class="wrap">
-    <p class="mb-kicker">Depoimentos</p>
-    <h2 id="depoimentos-titulo">Quem já passou pela cadeira</h2>
-    <div class="mb-depoimentos">
+    <p class="mb-kicker">Opinião dos clientes</p>
+    <h2 id="depoimentos-titulo">Depoimentos de clientes</h2>
+    <div class="mb-split mb-depoimentos">
       <figure *ngFor="let dep of depoimentos">
         <blockquote>{{ dep.texto }}</blockquote>
         <figcaption>{{ dep.nome }}</figcaption>
       </figure>
+    </div>
+    <div class="mb-fechamento">
+      <div>
+        <h3>Agendamento online</h3>
+        <p>Escolha o serviço e confira os horários disponíveis.</p>
+      </div>
+      <a class="mb-btn btn btn--primary" routerLink="/agendamento">Agendar horário <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
     </div>
   </div>
 </section>

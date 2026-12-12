@@ -18,6 +18,7 @@
   --mb-surface: #11284b;
   --mb-ink: #f5f4f2;
   --mb-muted: #bccbe1;
+  --mb-prose: #d4deee;
   --mb-line: #466080;
   --mb-link: #b8d4ff;
   --mb-action: #b8d4ff;
@@ -36,6 +37,7 @@ body.light-mode {
   --mb-surface: #e8edf5;
   --mb-ink: #02143c;
   --mb-muted: #465775;
+  --mb-prose: #354664;
   --mb-line: #b9c7da;
   --mb-link: #214a85;
   --mb-action: #214a85;
@@ -99,6 +101,15 @@ button, a { touch-action: manipulation; }
 :where(h1,h2,h3,p) { overflow-wrap: break-word; }
 .wrap { width: min(1200px, calc(100% - 2 * var(--mb-gutter))); margin-inline: auto; }
 .mb-section { padding-block: clamp(56px, 9vw, 126px); }
+.mb-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+@media (max-width: 760px) {
+  .mb-split { grid-template-columns: minmax(0, 1fr); }
+}
 .mb-section h2 { font: 500 clamp(2.55rem, 4.5vw, 4.85rem)/.98 var(--mb-display); letter-spacing: -.035em; text-wrap: balance; }
 .mb-kicker { margin: 0; color: var(--mb-muted); text-transform: uppercase; font-size: .76rem; font-weight: 650; letter-spacing: .13em; }
 .mb-btn, .mb-icon-btn, .mb-text-btn, .mb-link {

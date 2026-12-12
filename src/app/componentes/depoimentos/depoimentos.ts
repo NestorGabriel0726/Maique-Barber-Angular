@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 interface Depoimento {
   nome: string;
@@ -9,7 +10,7 @@ interface Depoimento {
 @Component({
   selector: 'app-depoimentos',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './depoimentos.html',
   styleUrl: './depoimentos.css'
 })
