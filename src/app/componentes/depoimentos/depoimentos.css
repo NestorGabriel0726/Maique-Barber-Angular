@@ -152,55 +152,46 @@
     right: -60px;
 }
 
-/* ==========================================================================
-   INDICADORES DE NAVEGAÇÃO (BOLINHAS/DOTS)
-   ========================================================================== */
-.indicadores {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 30px;
-}
-
+/* Alvos maiores que os pontos visuais para facilitar o toque. */
+.carrossel-container { display: block; }
+.carrossel-viewport { touch-action: pan-y pinch-zoom; }
+.carrossel-controles, .indicadores { display: flex; align-items: center; justify-content: center; }
+.indicadores { margin-top: 8px; }
 .ponto {
-    width: 10px;
-    height: 10px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--primaria);
+}
+.ponto::before {
+    content: "";
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    border: none;
-    background: rgba(var(--mb-glow-rgb), 0.3);
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.3s ease;
+    background-color: currentColor;
+    opacity: 0.55;
+}
+.ponto.ativo::before { width: 12px; height: 12px; opacity: 1; }
+.nav-btn { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.cliente-nome { margin: 0; font-weight: 700; }
+
+@media (max-width: 900px) {
+    .carrossel-controles { gap: 4px; margin-top: 4px; }
+    .indicadores { margin: 0; }
+    .nav-btn { position: static; padding: 0; transform: none; }
+    .nav-btn:hover { transform: none; }
 }
 
-.ponto:hover {
-    background: rgba(var(--mb-glow-rgb), 0.6);
-}
-
-/* Suporte para as duas variações de nomenclatura ativa */
-.ponto.active,
-.ponto.ativo {
-    background: var(--primaria);
-    transform: scale(1.3);
-}
-
-/* ==========================================================================
-   RESPONSIVIDADE (MOBILE E DISPOSITIVOS MENORES)
-   ========================================================================== */
 @media (max-width: 768px) {
-    /* Esconde as setas no mobile (usuários preferem deslizar ou usar os pontos) */
-    .nav-btn {
-        display: none;
-    }
-
-    .depoimento-card {
-        padding: 40px 20px;
-    }
-
-    .depoimento-texto {
-        font-size: 1.05rem;
-    }
-
-    .titulo-secao {
-        font-size: 2rem;
-    }
+    #depoimentos .titulo-secao { margin-bottom: 12px; }
+    .subtitulo-secao { margin: 0 auto 18px; font-size: 1rem; line-height: 1.5; }
+    .carrossel-viewport { padding: 2px 0; }
+    .depoimento-card { padding: 18px 16px 21px; }
+    .aspas { position: static; text-align: start; font-size: 2.8rem; line-height: .72; margin-bottom: 6px; }
+    .depoimento-texto { margin: 0 0 13px; font-size: 1rem; line-height: 1.48; }
+    .cliente-nome { font-size: 1.15rem; }
 }

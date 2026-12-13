@@ -4,48 +4,32 @@
     <p class="subtitulo-secao">A satisfação de quem vive a experiência Maique Barber no dia a dia.</p>
 
     <div class="carrossel-container">
-
-      <!-- Seta de Navegação: Anterior -->
-      <button class="nav-btn prev" (click)="cliqueAnterior()" aria-label="Depoimento anterior">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-
-      <!-- Janela Visível do Carrossel -->
-      <div class="carrossel-viewport" aria-live="polite">
-        <!-- Trilho deslizante -->
+      <div class="carrossel-viewport" aria-live="polite"
+        (pointerdown)="iniciarGesto($event)" (pointerup)="finalizarGesto($event)" (pointercancel)="cancelarGesto()">
         <div class="carrossel-trilho" [style.transform]="'translateX(-' + (slideAtivo * 100) + '%)'">
-
-          <!-- Card de Depoimento -->
-          <div class="depoimento-card" *ngFor="let dep of depoimentos; let i = index" [class.ativo]="i === slideAtivo" [attr.aria-hidden]="i !== slideAtivo">
-            <div class="aspas">“</div>
+          <div class="depoimento-card" *ngFor="let dep of depoimentos; let i = index"
+            [class.ativo]="i === slideAtivo" [attr.aria-hidden]="i !== slideAtivo">
+            <div class="aspas" aria-hidden="true">“</div>
             <p class="depoimento-texto">{{ dep.texto }}</p>
-
-            <div class="cliente-info">
-              <h4 class="cliente-nome">{{ dep.nome }}</h4>
-            </div>
+            <div class="cliente-info"><p class="cliente-nome">{{ dep.nome }}</p></div>
           </div>
-
         </div>
       </div>
 
-      <!-- Seta de Navegação: Próximo -->
-      <button class="nav-btn next" (click)="cliqueProximo()" aria-label="Próximo depoimento">
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-
+      <div class="carrossel-controles" role="group" aria-label="Navegar pelos depoimentos">
+        <button type="button" class="nav-btn prev" (click)="cliqueAnterior()" aria-label="Depoimento anterior">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <div class="indicadores">
+          <button type="button" *ngFor="let dep of depoimentos; let i = index" class="ponto"
+            [class.ativo]="i === slideAtivo" (click)="irParaSlide(i)" [attr.aria-pressed]="i === slideAtivo"
+            [attr.aria-label]="'Ir para depoimento ' + (i + 1)">
+          </button>
+        </div>
+        <button type="button" class="nav-btn next" (click)="cliqueProximo()" aria-label="Próximo depoimento">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
     </div>
-
-    <!-- Indicadores (Bolinhas de controle) -->
-    <div class="indicadores">
-      <button
-        *ngFor="let dep of depoimentos; let i = index"
-        class="ponto"
-        [class.ativo]="i === slideAtivo"
-        (click)="irParaSlide(i)"
-        [attr.aria-pressed]="i === slideAtivo"
-        [attr.aria-label]="'Ir para depoimento ' + (i + 1)">
-      </button>
-    </div>
-
   </div>
 </section>

@@ -35,6 +35,26 @@ export class Depoimentos {
   ];
 
   slideAtivo = 0;
+  private inicioGesto?: { id: number; x: number; y: number };
+
+  iniciarGesto(evento: PointerEvent) {
+    if (evento.pointerType !== 'touch' && evento.pointerType !== 'pen') return;
+    this.inicioGesto = { id: evento.pointerId, x: evento.clientX, y: evento.clientY };
+  }
+
+  finalizarGesto(evento: PointerEvent) {
+    const inicio = this.inicioGesto;
+    this.inicioGesto = undefined;
+    if (!inicio || evento.pointerId !== inicio.id) return;
+    const dx = evento.clientX - inicio.x;
+    const dy = evento.clientY - inicio.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+    if (dx < 0) this.cliqueProximo();
+    else this.cliqueAnterior();
+  }
+
+  cancelarGesto() { this.inicioGesto = undefined; }
+
 
   cliqueProximo() {
     this.slideAtivo = (this.slideAtivo + 1) % this.depoimentos.length;

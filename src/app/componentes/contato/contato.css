@@ -160,3 +160,17 @@
         width: 100%;
     }
 }
+
+/* Separação discreta entre o endereço e os horários. */
+.info-item + .info-item {
+    border-top: 1px solid rgba(var(--mb-glow-rgb), 0.26);
+    padding-top: 16px;
+}
+@media (max-width: 768px) {
+    #contato .contato-header h2 { letter-spacing: 1px; margin: 0 0 12px; }
+    .contato-header { margin-bottom: 25px; }
+    .contato-container { gap: 24px; }
+    .contato-info { gap: 16px; }
+    .whatsapp-box { margin-top: 4px; padding: 15px; }
+    .btn-whatsapp { padding-inline: 11px; letter-spacing: .4px; }
+}

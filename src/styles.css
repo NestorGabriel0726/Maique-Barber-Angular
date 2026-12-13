@@ -229,3 +229,16 @@ html { scrollbar-color: #6e9bd5 #071b39; }
     transform: scale(1.05);
     box-shadow: 0 0 20px rgba(var(--mb-glow-rgb), 0.4);
 }
+
+@media (max-width: 768px) {
+  #conteudo section:not(#home) { padding-block: clamp(40px, 10vw, 64px); }
+  #conteudo h2 {
+    font-size: clamp(1.55rem, 7.1vw, 2.25rem);
+    line-height: 1.2;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+    text-wrap: balance;
+    margin-bottom: 22px;
+  }
+}
