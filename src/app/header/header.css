@@ -159,7 +159,7 @@ nav ul li a:hover {
         text-align: center;
     }
 
-    .logo .logo-marca { max-height: 60px; }
+    .logo .logo-marca { max-height: 70px; }
     nav ul { gap: 12px; flex-wrap: wrap; justify-content: center; }
 
     .menu-toggle {
