@@ -1,8 +1,21 @@
 <header [class.header-escondido]="isHeaderEscondido">
   <nav aria-label="Navegação principal">
     <div class="logo">
-      <a href="#home" (click)="fecharMenu()">
-        <img src="imgs/maique-barber-logo.jpg" alt="Maique Barber" width="90" height="90">
+      <a href="#home" (click)="fecharMenu()" aria-label="Maique Barber, início">
+        <svg class="logo-marca" viewBox="0 0 1254 1254" width="90" height="90" aria-hidden="true" focusable="false">
+          <defs>
+            <!-- A luminância do JPEG vira transparência: o fundo azul some e os traços ficam. -->
+            <filter id="maique-tracos-header" color-interpolation-filters="sRGB">
+              <feColorMatrix type="matrix"
+                values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .25 .85 .08 0 -.19"
+                result="tracos"/>
+              <feMorphology in="tracos" operator="dilate" radius="3" result="tracos-legiveis"/>
+              <feFlood class="logo-tinta" result="tinta"/>
+              <feComposite in="tinta" in2="tracos-legiveis" operator="in"/>
+            </filter>
+          </defs>
+          <image href="imgs/maique-barber-logo.jpg" width="1254" height="1254" filter="url(#maique-tracos-header)"/>
+        </svg>
       </a>
     </div>
 

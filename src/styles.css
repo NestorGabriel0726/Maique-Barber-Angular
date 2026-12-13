@@ -188,7 +188,9 @@ html { scroll-behavior: auto; }
 /* Mantém a estrutura anterior da home com a paleta da nova marca. */
 body:has(app-header) { padding-top: 100px; overflow-x: hidden; }
 html { scrollbar-color: #6e9bd5 #071b39; }
-@media (max-width: 768px) { body:has(app-header) { padding-top: 160px; } }
+@media (max-width: 768px) {
+  body:has(app-header) { padding-top: 0; overflow-x: clip; }
+}
 #conteudo section {
     padding: 100px 20px;
     max-width: 1200px;
