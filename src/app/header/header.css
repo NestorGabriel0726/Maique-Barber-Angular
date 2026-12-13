@@ -168,26 +168,34 @@ nav ul li a:hover {
         width: 12%;
     }
 
-    .nav-links {
+    nav ul.nav-links {
         position: fixed;
         top: 0;
         right: -100%;
         width: 70%;
         height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        padding-block: 56px max(12px, env(safe-area-inset-bottom));
         background: var(--escura);
         flex-direction: column;
+        flex-wrap: nowrap;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
+        justify-content: safe center;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
         transition: right 0.4s ease-in-out, background-color 0.3s ease;
         box-shadow: -5px 0 15px rgba(0,0,0,0.2);
         border-left: 2px solid var(--primaria);
     }
 
-    .nav-links.active {
+    nav ul.nav-links.active {
         right: 0;
     }
 
     .nav-links li {
+        flex: 0 0 auto;
         margin: 20px 0;
         width: 100%;
         text-align: center;
