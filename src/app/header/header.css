@@ -291,3 +291,19 @@ header:focus-within { transform: none; }
         transition-property: background-color, border-color, box-shadow;
     }
 }
+
+@media (max-width: 768px) {
+    /* Captura os gestos fora do painel, sem mudar a aparência do fundo. */
+    header:has(.nav-links.active)::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        touch-action: none;
+    }
+
+    nav ul.nav-links {
+        z-index: 1;
+        touch-action: pan-y;
+        overscroll-behavior-y: none;
+    }
+}

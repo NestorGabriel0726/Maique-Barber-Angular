@@ -244,3 +244,11 @@ html { scrollbar-color: #6e9bd5 #071b39; }
     margin-bottom: 22px;
   }
 }
+
+/* Com o menu móvel aberto, apenas a lista de navegação pode rolar. */
+@media (max-width: 768px) {
+  html:has(app-header .nav-links.active) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
