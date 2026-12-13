@@ -59,7 +59,33 @@ npm start
 ```
 
 App: [http://localhost:4200](http://localhost:4200)  
-A URL da API está em `src/environments/environment.development.ts`.
+A URL da API está em `src/environments/environment.development.ts` (PC local → `http://127.0.0.1:5080`).
+
+### Ensaio Wi-Fi (dois aparelhos)
+
+Objetivo: cliente no celular e barbeiro no PC, mesma API/Postgres **só no loopback do PC**. O Angular escuta na Wi-Fi e encaminha `/api` para a API local — o celular **não** fala com a porta 5080 nem com o Postgres.
+
+1. Suba o Postgres descartável e a API (só `127.0.0.1:5080`), como nas seções acima.
+2. No Windows (recomendado para o ensaio):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\ensaio-wifi.ps1
+```
+
+   Ou no Linux/macOS:
+
+```bash
+chmod +x scripts/ensaio-wifi.sh
+./scripts/ensaio-wifi.sh
+```
+
+3. URLs:
+   - Celular (mesma Wi-Fi do PC): `http://<IP-do-PC>:4200/login`
+   - PC (barbeiro): `http://127.0.0.1:4200/login`
+4. Contas fictícias (seed Development): ver tabela acima.
+5. Fluxo: cliente cria reserva → barbeiro vê a mesma e muda o status → cliente atualiza e confere.
+
+O `npm start` normal **não** muda: o ensaio usa `npm run start:ensaio` (configuration `ensaio` + `proxy.conf.json`). Sem deploy, sem Firebase, sem GitHub Pages nesta etapa.
 
 ## Testes
 
