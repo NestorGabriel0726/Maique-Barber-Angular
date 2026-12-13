@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../login/auth.service';
 import { ModalDirective } from '../core/modal.directive';
+import { DemoBannerComponent } from '../core/demo-banner.component';
 import { hojeNaBarbearia } from '../core/data-civil';
 import { AgendaService } from '../core/agenda.service';
 import { AgendamentoResponse } from '../core/api.models';
@@ -11,7 +12,7 @@ import { AgendamentoResponse } from '../core/api.models';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModalDirective],
+  imports: [CommonModule, FormsModule, ModalDirective, DemoBannerComponent],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })

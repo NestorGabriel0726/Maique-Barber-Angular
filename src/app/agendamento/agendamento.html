@@ -1,14 +1,18 @@
 <div class="agendamento-secao" [class.light-mode]="isLightMode">
+  <app-demo-banner></app-demo-banner>
   <header class="agendamento-header">
     <button type="button" class="btn-retornar" (click)="retornarAoSite()">
       <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar ao site
     </button>
-    <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema" [attr.aria-pressed]="!isLightMode">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-      <path *ngIf="isLightMode" d="M20.9 13.4A9 9 0 0 1 10.6 3.1 9 9 0 1 0 20.9 13.4Z"/>
-      <g *ngIf="!isLightMode"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g>
-    </svg>
-    </button>
+    <div class="acoes-header">
+      <button type="button" class="btn-logout" *ngIf="demoMode" (click)="logout()">Sair</button>
+      <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema" [attr.aria-pressed]="!isLightMode">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path *ngIf="isLightMode" d="M20.9 13.4A9 9 0 0 1 10.6 3.1 9 9 0 1 0 20.9 13.4Z"/>
+        <g *ngIf="!isLightMode"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g>
+      </svg>
+      </button>
+    </div>
   </header>
 
   <main class="agendamento-container animated fadeIn">

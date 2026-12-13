@@ -3,6 +3,9 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ModalDirective } from '../../core/modal.directive';
+import { DemoBannerComponent } from '../../core/demo-banner.component';
+import { DEMO_CREDENCIAIS } from '../../core/demo-data.service';
+import { environment } from '../../../environments/environment';
 import { AuthService } from '../auth.service';
 
 type TelaAtiva = 'login' | 'cadastro';
@@ -11,12 +14,14 @@ type TipoModal = 'lgpd' | 'termos' | null;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModalDirective],
+  imports: [CommonModule, FormsModule, ModalDirective, DemoBannerComponent],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
 export class Login implements OnInit {
   private readonly host = inject(ElementRef<HTMLElement>).nativeElement;
+  readonly demoMode = !!environment.demoMode;
+  readonly demoCredenciais = DEMO_CREDENCIAIS;
   estadoTela: TelaAtiva = 'login';
   modalAtivo: TipoModal = null;
   isLightMode = false;
