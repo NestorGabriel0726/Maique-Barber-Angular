@@ -1,22 +1,23 @@
 @font-face {
-  font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 400 700; font-display: swap;
-  src: url('/fonts/hanken-grotesk.woff2') format('woff2');
+  font-family: 'Montserrat'; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url('/fonts/montserrat.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Newsreader'; font-style: normal; font-weight: 400 600; font-display: swap;
-  src: url('/fonts/newsreader.woff2') format('woff2');
+  font-family: 'Oswald'; font-style: normal; font-weight: 500 700; font-display: swap;
+  src: url('/fonts/oswald.woff2') format('woff2');
 }
 /* Paleta extraída da marca. A interface usa um azul de ação distinto do azul do logotipo. */
 :root {
   --mb-navy: #02143c;
   --mb-paper: #f5f4f2;
-  --mb-display: 'Newsreader', Georgia, serif;
-  --mb-sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --mb-display: 'Oswald', system-ui, sans-serif;
+  --mb-sans: 'Montserrat', system-ui, sans-serif;
   --mb-gutter: clamp(18px, 5.2vw, 72px);
   --mb-header: 76px;
   --mb-bg: #071b39;
   --mb-surface: #11284b;
   --mb-ink: #f5f4f2;
+  --mb-glow-rgb: 133, 177, 239;
   --mb-muted: #bccbe1;
   --mb-prose: #d4deee;
   --mb-line: #466080;
@@ -36,6 +37,7 @@ body.light-mode {
   --mb-bg: #f5f4f2;
   --mb-surface: #e8edf5;
   --mb-ink: #02143c;
+  --mb-glow-rgb: 33, 74, 133;
   --mb-muted: #465775;
   --mb-prose: #354664;
   --mb-line: #b9c7da;
@@ -181,4 +183,49 @@ body.light-mode {
 .mb-dialog-body h2 { font: 500 clamp(1.9rem, 4vw, 2.6rem)/1.08 var(--mb-display); margin: 0 0 12px; }
 html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Mantém a estrutura anterior da home com a paleta da nova marca. */
+body:has(app-header) { padding-top: 100px; overflow-x: hidden; }
+html { scrollbar-color: #6e9bd5 #071b39; }
+@media (max-width: 768px) { body:has(app-header) { padding-top: 160px; } }
+#conteudo section {
+    padding: 100px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+#conteudo h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 2.8rem;
+    margin-bottom: 50px;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--primaria);
+}
+
+/* Elementos de Botões Reaproveitáveis */
+.btn-principal-home, .btn-tabela {
+    display: inline-block;
+    background-color: var(--primaria);
+    color: var(--mb-action-ink);
+    border: 2px solid var(--primaria);
+    padding: 18px 40px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.1rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: var(--transicao);
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.btn-principal-home:hover, .btn-tabela:hover {
+    background-color: transparent;
+    color: var(--primaria);
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(var(--mb-glow-rgb), 0.4);
 }

@@ -12,7 +12,9 @@ import { AuthService } from '../login/auth.service';
 })
 export class Header {
   isMenuAberto = false;
+  isHeaderEscondido = false;
   isLightMode = false;
+  private ultimoScroll = 0;
 
   constructor(
     private authService: AuthService,
@@ -56,14 +58,43 @@ export class Header {
     return this.ehBarbeiro() ? '/dashboard' : '/agendamento';
   }
 
+  // Executa o Logout e navega para a Home
   logout() {
     this.fecharMenu();
+
+
     this.authService.logout();
+
+    // Redireciona para a página de login novamente
     this.router.navigate(['/login']);
   }
 
+  aoClicarBotao() {
+    if (this.estaLogado()) {
+      const elemento = document.getElementById('contato');
+      if (elemento) {
+        elemento.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      this.router.navigate(['/login']);
+    }
+  }
+
+  // Efeito de esconder o Header ao rolar para baixo e mostrar ao rolar para cima
   @HostListener('document:keydown.escape')
-  fecharMenuComEscape() {
-    this.fecharMenu();
+  fecharMenuComEscape() { this.fecharMenu(); }
+
+  @HostListener('window:scroll', [])
+  onWindowScroll() {
+    if (isPlatformBrowser(this.platformId)) {
+      const scrollAtual = window.pageYOffset || document.documentElement.scrollTop;
+
+      if (scrollAtual > this.ultimoScroll && scrollAtual > 150 && !this.isMenuAberto) {
+        this.isHeaderEscondido = true;
+      } else {
+        this.isHeaderEscondido = false;
+      }
+      this.ultimoScroll = scrollAtual <= 0 ? 0 : scrollAtual;
+    }
   }
 }

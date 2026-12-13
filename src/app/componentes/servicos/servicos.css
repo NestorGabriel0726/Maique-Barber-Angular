@@ -1,14 +1,116 @@
-.secao-servicos { background: var(--mb-surface); }
-.servicos-header { margin-bottom: clamp(24px, 4vw, 44px); }
-.servicos-header h2 { margin-block: 8px; }
-.subtitulo, .descricao { color: var(--mb-prose); }
+/* ==========================================================================
+   SEÇÃO SERVIÇOS - ESTILOS EXCLUSIVOS DO COMPONENTE
+   ========================================================================== */
+.secao-servicos {
+    background-color: var(--escura); /* Fundo dinâmico */
+    padding: 80px 20px;
+    color: var(--texto);
+    transition: var(--transicao);
+}
 
-.servicos-container { border-top: 1px solid var(--mb-line); }
-.servico-card { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: baseline; padding: 15px 0; border-bottom: 1px solid var(--mb-line); }
-.servico-detalhe h3 { font-size: 1.03rem; margin: 0 0 4px; font-weight: 700; line-height: 1.25; }
-.descricao { margin: 0; line-height: 1.45; }
-.servico-meta { display: grid; gap: 4px; text-align: right; white-space: nowrap; }
-.preco { font-weight: 700; }
-.duracao { color: var(--mb-muted); }
-.mb-menu-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; }
-@media (max-width: 760px) { .mb-menu-foto img { height: auto; aspect-ratio: 4/3; } }
+.servicos-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.servicos-header h2 {
+    font-size: 2.5rem;
+    color: var(--primaria);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.servicos-header .subtitulo {
+    color: var(--texto);
+    opacity: 0.6; /* Escurece sutilmente o subtitulo independente do tema */
+    font-size: 1rem;
+    transition: var(--transicao);
+}
+
+/* Container organizador dos cards */
+.servicos-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Estilo individual de cada Card */
+.servico-card {
+    background-color: var(--cinza-card); /* Fundo dinâmico */
+    border: 1px solid rgba(var(--mb-glow-rgb), 0.15); /* Borda suave baseada no tom azul */
+    border-radius: 6px;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: var(--transicao);
+}
+
+.servico-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--primaria);
+    box-shadow: 0 5px 15px rgba(var(--mb-glow-rgb), 0.15);
+}
+
+.servico-detalhe h3 {
+    font-size: 1.3rem;
+    color: var(--texto);
+    margin-bottom: 10px;
+    transition: var(--transicao);
+}
+
+.servico-detalhe .descricao {
+    color: var(--texto);
+    opacity: 0.7;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    transition: var(--transicao);
+}
+
+/* Área de preço e tempo alinhados na base */
+.servico-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(var(--mb-glow-rgb), 0.15);
+    padding-top: 15px;
+    transition: var(--transicao);
+}
+
+.servico-meta .preco {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--primaria);
+}
+
+.servico-meta .duracao {
+    color: var(--texto);
+    opacity: 0.5;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transicao);
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE DA SEÇÃO
+   ========================================================================== */
+@media (max-width: 768px) {
+    .secao-servicos {
+        padding: 60px 15px;
+    }
+
+    .servicos-header h2 {
+        font-size: 2rem;
+    }
+
+    .servicos-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}

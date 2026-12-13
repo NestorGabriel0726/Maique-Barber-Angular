@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 
 interface Depoimento {
   nome: string;
@@ -10,7 +9,7 @@ interface Depoimento {
 @Component({
   selector: 'app-depoimentos',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule],
   templateUrl: './depoimentos.html',
   styleUrl: './depoimentos.css'
 })
@@ -35,4 +34,17 @@ export class Depoimentos {
     }
   ];
 
+  slideAtivo = 0;
+
+  cliqueProximo() {
+    this.slideAtivo = (this.slideAtivo + 1) % this.depoimentos.length;
+  }
+
+  cliqueAnterior() {
+    this.slideAtivo = (this.slideAtivo - 1 + this.depoimentos.length) % this.depoimentos.length;
+  }
+
+  irParaSlide(index: number) {
+    this.slideAtivo = index;
+  }
 }

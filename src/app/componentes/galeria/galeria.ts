@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, PLATFORM_ID, inject } from '@angular/core';
 
 @Component({
   selector: 'app-galeria',
@@ -7,4 +8,7 @@ import { Component } from '@angular/core';
   templateUrl: './galeria.html',
   styleUrl: './galeria.css',
 })
-export class Galeria {}
+export class Galeria {
+  readonly animarGaleria = isPlatformBrowser(inject(PLATFORM_ID)) &&
+    typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+}

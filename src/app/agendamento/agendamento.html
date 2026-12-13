@@ -1,8 +1,7 @@
 <div class="agendamento-secao" [class.light-mode]="isLightMode">
   <header class="agendamento-header">
-    <button type="button" class="mb-app-marca btn-retornar" (click)="retornarAoSite()">
-      <img src="imgs/maique-barber-logo.jpg" alt="" width="48" height="48">
-      <span><strong>Maique Barber</strong><span>Voltar ao site</span></span>
+    <button type="button" class="btn-retornar" (click)="retornarAoSite()">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar ao site
     </button>
     <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema" [attr.aria-pressed]="!isLightMode">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
