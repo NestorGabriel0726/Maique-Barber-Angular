@@ -1,4 +1,5 @@
 <main class="login-secao">
+  <app-demo-banner></app-demo-banner>
   <button class="btn-theme-toggle" (click)="toggleTheme()" aria-label="Alternar tema" [attr.aria-pressed]="!isLightMode">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
       <path *ngIf="isLightMode" d="M20.9 13.4A9 9 0 0 1 10.6 3.1 9 9 0 1 0 20.9 13.4Z"/>
@@ -16,7 +17,13 @@
 
     <div *ngIf="estadoTela === 'login'" class="form-wrapper">
       <h1 class="titulo-auth">Entrar na conta</h1>
-      <p class="subtitulo-auth">Use seu e-mail e senha para acessar o agendamento ou o painel.</p>
+      <p class="subtitulo-auth" *ngIf="!demoMode">Use seu e-mail e senha para acessar o agendamento ou o painel.</p>
+      <p class="subtitulo-auth" *ngIf="demoMode">Prévia visual: use só as credenciais fictícias abaixo. O login de cliente abre o agendamento; o de barbeiro abre o painel.</p>
+
+      <div class="demo-credenciais" *ngIf="demoMode" role="note">
+        <p><strong>Cliente</strong> — e-mail <code>{{ demoCredenciais.cliente.email }}</code> · senha <code>{{ demoCredenciais.cliente.senha }}</code></p>
+        <p><strong>Barbeiro</strong> — e-mail <code>{{ demoCredenciais.barbeiro.email }}</code> · senha <code>{{ demoCredenciais.barbeiro.senha }}</code></p>
+      </div>
 
       <div class="alerta-erro" *ngIf="erroGeral" role="alert">{{ erroGeral }}</div>
 
@@ -52,13 +59,16 @@
         </button>
       </form>
 
-      <p class="link-alternativo">
+      <p class="link-alternativo" *ngIf="!demoMode">
         Não possui uma conta?
         <button type="button" class="link-acao" (click)="irParaCadastro()">Criar conta</button>
       </p>
+      <p class="link-alternativo" *ngIf="demoMode">
+        Cadastro real desativado nesta prévia. Troque de perfil com <strong>Sair</strong> após o login.
+      </p>
     </div>
 
-    <div *ngIf="estadoTela === 'cadastro'" class="form-wrapper">
+    <div *ngIf="estadoTela === 'cadastro' && !demoMode" class="form-wrapper">
       <h1 class="titulo-auth">Criar conta de cliente</h1>
       <p class="subtitulo-auth">Preencha os dados para reservar horários na Maique Barber.</p>
 

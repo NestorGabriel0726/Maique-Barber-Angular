@@ -4,18 +4,21 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../login/auth.service';
 import { ModalDirective } from '../core/modal.directive';
+import { DemoBannerComponent } from '../core/demo-banner.component';
 import { hojeNaBarbearia, rotuloDataCivil } from '../core/data-civil';
 import { AgendaService } from '../core/agenda.service';
 import { AgendamentoResponse, ServicoResponse } from '../core/api.models';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-agendamento',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModalDirective],
+  imports: [CommonModule, FormsModule, ModalDirective, DemoBannerComponent],
   templateUrl: './agendamento.html',
   styleUrl: './agendamento.css'
 })
 export class AgendamentoComponent implements OnInit {
+  readonly demoMode = !!environment.demoMode;
   readonly rotuloDataCivil = rotuloDataCivil;
   isLightMode = false;
   mostrarModalConfirmacao = false;
@@ -278,6 +281,11 @@ export class AgendamentoComponent implements OnInit {
 
   retornarAoSite() {
     this.router.navigate(['/']);
+  }
+
+  logout() {
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 
   private msg(err: any, fallback: string): string {
