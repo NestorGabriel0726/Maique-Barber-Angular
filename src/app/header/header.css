@@ -268,5 +268,26 @@ header:focus-within { transform: none; }
 /* No celular, o cabeçalho ocupa sua altura real antes da abertura. */
 @media (max-width: 768px) {
     :host { display: block; position: sticky; top: 0; z-index: 1000; }
-    header { position: relative; }
+    header {
+        position: relative;
+        background: transparent;
+        backdrop-filter: none;
+    }
+
+    /* O desfoque fica numa camada irmã do menu, sem prender o painel ao cabeçalho. */
+    header::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: color-mix(in srgb, var(--mb-bg) 95%, transparent);
+        backdrop-filter: blur(8px);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    /* Um transform, inclusive durante a animação, muda a referência de position: fixed. */
+    header:has(.nav-links.active) {
+        transform: none;
+        transition-property: background-color, border-color, box-shadow;
+    }
 }
