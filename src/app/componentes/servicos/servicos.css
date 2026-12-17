@@ -114,3 +114,15 @@
         gap: 20px;
     }
 }
+
+.estado-catalogo {
+    text-align: center;
+}
+
+.estado-catalogo button {
+    margin-top: 12px;
+}
+
+.servico-detalhe h3 {
+    overflow-wrap: anywhere;
+}

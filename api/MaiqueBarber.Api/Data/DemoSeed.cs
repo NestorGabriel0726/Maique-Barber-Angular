@@ -65,12 +65,12 @@ public static class DemoSeed
         if (!await db.Servicos.AnyAsync())
         {
             db.Servicos.AddRange(
-                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1"), Nome = "Corte Classic", Preco = 25m, DuracaoMinutos = 30 },
-                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2"), Nome = "Corte Navalhado", Preco = 30m, DuracaoMinutos = 40 },
-                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3"), Nome = "Corte na Tesoura", Preco = 30m, DuracaoMinutos = 45 },
-                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa4"), Nome = "Combo Maique Barber", Preco = 35m, DuracaoMinutos = 60 },
-                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa5"), Nome = "Luzes / Reflexo", Preco = 50m, DuracaoMinutos = 90 },
-                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa6"), Nome = "Platinado", Preco = 70m, DuracaoMinutos = 120 }
+                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1"), Nome = "Corte Classic", Preco = 25m, DuracaoMinutos = 30, Descricao = "Corte social ou degradê com acabamento preciso na máquina e tesoura." },
+                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2"), Nome = "Corte Navalhado", Preco = 30m, DuracaoMinutos = 40, Descricao = "Degradê clean e sofisticado, raspado na navalha com técnica de excelência." },
+                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3"), Nome = "Corte na Tesoura", Preco = 30m, DuracaoMinutos = 45, Descricao = "Estilo personalizado totalmente feito na tesoura para um caimento natural." },
+                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa4"), Nome = "Combo Maique Barber", Preco = 35m, DuracaoMinutos = 60, Descricao = "O trato completo: Cabelo + Barba alinhada com acabamento em navalha." },
+                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa5"), Nome = "Luzes / Reflexo", Preco = 50m, DuracaoMinutos = 90, Descricao = "Iluminação dos fios para destacar o corte e trazer um visual moderno." },
+                new Servico { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa6"), Nome = "Platinado", Preco = 70m, DuracaoMinutos = 120, Descricao = "Mudança radical com descoloração segura para um platinado impecável." }
             );
         }
 

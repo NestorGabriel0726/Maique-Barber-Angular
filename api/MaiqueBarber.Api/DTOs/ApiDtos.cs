@@ -74,6 +74,24 @@ public sealed class AtualizarStatusRequest
     public string Status { get; init; } = "";
 }
 
+public sealed class AtualizarServicoRequest
+{
+    [Required(ErrorMessage = "Informe o nome do serviço.")]
+    [StringLength(120)]
+    public string Nome { get; init; } = "";
+
+    [Required(ErrorMessage = "Informe o preço.")]
+    [Range(typeof(decimal), "0.01", "99999999.99", ParseLimitsInInvariantCulture = true,
+        ErrorMessage = "Informe um preço entre R$ 0,01 e R$ 99.999.999,99.")]
+    public decimal? Preco { get; init; }
+
+    [Required(ErrorMessage = "Informe a duração.")]
+    [Range(1, 1440, ErrorMessage = "A duração deve estar entre 1 e 1440 minutos.")]
+    public int? DuracaoMinutos { get; init; }
+}
+
+public sealed record ServicoPublicoResponse(Guid Id, string Nome, decimal Preco, int DuracaoMinutos, string? Descricao);
+
 public sealed record TokenResponse(string Token, string Nome, string Email, string Telefone, string Papel);
 public sealed record PerfilResponse(Guid Id, string Nome, string Email, string Telefone, string Papel);
 public sealed record ServicoResponse(Guid Id, string Nome, decimal Preco, int DuracaoMinutos);

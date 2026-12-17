@@ -31,6 +31,7 @@ public sealed class Servico
     public string Nome { get; set; } = "";
     public decimal Preco { get; set; }
     public int DuracaoMinutos { get; set; }
+    public string? Descricao { get; set; }
     public bool Ativo { get; set; } = true;
 }
 
@@ -60,6 +61,9 @@ public sealed class Agendamento
     public Usuario Cliente { get; set; } = null!;
     public Guid ServicoId { get; set; }
     public Servico Servico { get; set; } = null!;
+    public string ServicoNomeReservado { get; set; } = "";
+    public decimal PrecoReservado { get; set; }
+    public int DuracaoMinutosReservada { get; set; }
     public DateTimeOffset InicioUtc { get; set; }
     public DateTimeOffset FimUtc { get; set; }
     public StatusAgendamento Status { get; set; } = StatusAgendamento.Pendente;

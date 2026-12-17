@@ -51,6 +51,12 @@ Para demo local, use `ASPNETCORE_ENVIRONMENT=Development` (já com `Demo:Enabled
 
 Rotas extras: `GET /api/disponibilidade`, `GET /api/agendamentos`, `GET /api/barbeiro/agenda?data=`, `PATCH /api/barbeiro/agendamentos/{id}/status`.
 
+### Serviços e preços
+
+No painel do barbeiro, abra **Serviços e preços** para alterar nome, valor e duração. A página inicial lê o catálogo público (`GET /api/servicos/catalogo`). O agendamento continua usando `GET /api/servicos` com login. Só o barbeiro pode salvar (`PUT /api/barbeiro/servicos/{id}`).
+
+O catálogo novo vale para as próximas reservas. As já feitas guardam nome, preço e duração próprios. Ao subir a API, a migration preenche as reservas anteriores com nome e preço do catálogo vigente (não havia edição na aplicação) e calcula a duração pelos horários gravados.
+
 ## Front Angular
 
 ```bash

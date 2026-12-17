@@ -1,76 +1,34 @@
-<section id="servicos" class="secao-servicos">
+<section id="servicos" class="secao-servicos" aria-labelledby="titulo-servicos">
   <div class="servicos-header">
-    <h2>Nossos Serviços</h2>
+    <h2 id="titulo-servicos">Nossos Serviços</h2>
     <p class="subtitulo">Escolha o trato ideal para o seu visual</p>
   </div>
 
-  <div class="servicos-container">
-
-    <div class="servico-card">
-      <div class="servico-detalhe">
-        <h3>Corte Classic</h3>
-        <p class="descricao">Corte social ou degradê com acabamento preciso na máquina e tesoura.</p>
-      </div>
-      <div class="servico-meta">
-        <span class="preco">R$ 25,00</span>
-        <span class="duracao"><i class="fa-regular fa-clock"></i> 30 min</span>
-      </div>
+  @if (estado() === 'carregando') {
+    <p class="estado-catalogo" role="status">Carregando serviços…</p>
+  } @else if (estado() === 'erro') {
+    <div class="estado-catalogo">
+      <p role="status">Não foi possível carregar os serviços agora.</p>
+      <button type="button" class="mb-btn" (click)="carregar()">Tentar novamente</button>
     </div>
-
-    <div class="servico-card">
-      <div class="servico-detalhe">
-        <h3>Corte Navalhado</h3>
-        <p class="descricao">Degradê clean e sofisticado, raspado na navalha com técnica de excelência.</p>
-      </div>
-      <div class="servico-meta">
-        <span class="preco">R$ 30,00</span>
-        <span class="duracao"><i class="fa-regular fa-clock"></i> 40 min</span>
-      </div>
+  } @else {
+    <div class="servicos-container">
+      @for (servico of servicos(); track servico.id) {
+        <article class="servico-card">
+          <div class="servico-detalhe">
+            <h3>{{ servico.nome }}</h3>
+            @if (servico.descricao) {
+              <p class="descricao">{{ servico.descricao }}</p>
+            }
+          </div>
+          <div class="servico-meta">
+            <span class="preco">{{ formatarPreco(servico.preco) }}</span>
+            <span class="duracao"><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ servico.duracaoMinutos }} min</span>
+          </div>
+        </article>
+      } @empty {
+        <p class="estado-catalogo" role="status">Nenhum serviço disponível no momento.</p>
+      }
     </div>
-
-    <div class="servico-card">
-      <div class="servico-detalhe">
-        <h3>Corte na Tesoura</h3>
-        <p class="descricao">Estilo personalizado totalmente feito na tesoura para um caimento natural.</p>
-      </div>
-      <div class="servico-meta">
-        <span class="preco">R$ 30,00</span>
-        <span class="duracao"><i class="fa-regular fa-clock"></i> 45 min</span>
-      </div>
-    </div>
-
-    <div class="servico-card">
-      <div class="servico-detalhe">
-        <h3>Combo Maique Barber</h3>
-        <p class="descricao">O trato completo: Cabelo + Barba alinhada com acabamento em navalha.</p>
-      </div>
-      <div class="servico-meta">
-        <span class="preco">R$ 35,00</span>
-        <span class="duracao"><i class="fa-regular fa-clock"></i> 60 min</span>
-      </div>
-    </div>
-
-    <div class="servico-card">
-      <div class="servico-detalhe">
-        <h3>Luzes / Reflexo</h3>
-        <p class="descricao">Iluminação dos fios para destacar o corte e trazer um visual moderno.</p>
-      </div>
-      <div class="servico-meta">
-        <span class="preco">R$ 50,00</span>
-        <span class="duracao"><i class="fa-regular fa-clock"></i> 90 min</span>
-      </div>
-    </div>
-
-    <div class="servico-card">
-      <div class="servico-detalhe">
-        <h3>Platinado</h3>
-        <p class="descricao">Mudança radical com descoloração segura para um platinado impecável.</p>
-      </div>
-      <div class="servico-meta">
-        <span class="preco">R$ 70,00</span>
-        <span class="duracao"><i class="fa-regular fa-clock"></i> 120 min</span>
-      </div>
-    </div>
-
-  </div>
+  }
 </section>

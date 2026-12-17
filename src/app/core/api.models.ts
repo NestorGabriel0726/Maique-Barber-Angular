@@ -42,3 +42,9 @@ export interface DisponibilidadeResponse {
   data: string;
   horarios: string[];
 }
+
+export interface ServicoPublicoResponse extends ServicoResponse {
+  descricao?: string | null;
+}
+
+export type AtualizarServicoRequest = Pick<ServicoResponse, 'nome' | 'preco' | 'duracaoMinutos'>;

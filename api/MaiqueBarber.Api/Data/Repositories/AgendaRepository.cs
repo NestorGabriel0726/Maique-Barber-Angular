@@ -36,7 +36,7 @@ public sealed class AgendaRepository(BarberDbContext db, IAgendamentoLockGate lo
             .Select(b => new IntervaloAgenda(b.InicioUtc, b.FimUtc)).ToListAsync();
 
     private IQueryable<Agendamento> ConsultarComDetalhes() =>
-        db.Agendamentos.AsNoTracking().Include(a => a.Servico).Include(a => a.Cliente);
+        db.Agendamentos.AsNoTracking().Include(a => a.Cliente);
 
     public Task<Agendamento> BuscarComDetalhes(Guid id) =>
         ConsultarComDetalhes().SingleAsync(a => a.Id == id);

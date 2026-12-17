@@ -15,4 +15,11 @@ public sealed class ServicosController(CatalogoService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<IReadOnlyList<ServicoResponse>>> Listar() =>
         Ok(await service.ListarServicos());
+
+    [AllowAnonymous]
+    [HttpGet("catalogo")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType(typeof(IReadOnlyList<ServicoPublicoResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<ServicoPublicoResponse>>> Catalogo() =>
+        Ok(await service.ListarCatalogoPublico());
 }

@@ -345,6 +345,72 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiFactory>
             (await db.Agendamentos.AsNoTracking().SingleAsync(a => a.Id == resultado.AgendamentoId)).Status);
     }
 
+    [Fact]
+    public async Task Catalogo_SoBarbeiroEdita_EReservasMantemDadosDaContratacao()
+    {
+        using var anonimo = _factory.CreateClient();
+        using var cliente = await ClienteAutenticado();
+        using var barbeiro = await LoginBarbeiro();
+        var servicoId = Guid.NewGuid();
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<BarberDbContext>();
+        var servico = new Servico { Id = servicoId, Nome = "Corte de teste", Preco = 42m, DuracaoMinutos = 20 };
+        db.Servicos.Add(servico);
+        await db.SaveChangesAsync();
+
+        try
+        {
+            var rota = $"/api/barbeiro/servicos/{servicoId}";
+            var novosDados = new { nome = "Corte repaginado", preco = 49.90m, duracaoMinutos = 50 };
+            using var leituraProtegida = await anonimo.GetAsync("/api/servicos");
+            using var tentativaAnonima = await anonimo.PutAsJsonAsync(rota, novosDados);
+            using var tentativaCliente = await cliente.PutAsJsonAsync(rota, novosDados);
+            using var tentativaSemPreco = await barbeiro.PutAsJsonAsync(rota, new { nome = "Mudança inválida", duracaoMinutos = 50 });
+            Assert.Equal(HttpStatusCode.Unauthorized, leituraProtegida.StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, tentativaAnonima.StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, tentativaCliente.StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, tentativaSemPreco.StatusCode);
+
+            async Task<AgendamentoResponse> Reservar()
+            {
+                var (dia, horario) = await ProximoSlotLivre(cliente, servicoId);
+                using var resposta = await cliente.PostAsJsonAsync("/api/agendamentos", new
+                {
+                    servicoId, data = dia, horario, telefoneContato = "(71) 90000-0000"
+                });
+                Assert.Equal(HttpStatusCode.Created, resposta.StatusCode);
+                return (await resposta.Content.ReadFromJsonAsync<AgendamentoResponse>(JsonOpts))!;
+            }
+
+            var anterior = await Reservar();
+            Assert.Equal(("Corte de teste", 42m, 20), (anterior.ServicoNome, anterior.Preco, anterior.DuracaoMinutos));
+            using var atualizacao = await barbeiro.PutAsJsonAsync(rota, novosDados);
+            Assert.Equal(HttpStatusCode.NoContent, atualizacao.StatusCode);
+
+            var catalogo = (await anonimo.GetFromJsonAsync<List<ServicoPublicoResponse>>("/api/servicos/catalogo", JsonOpts))!;
+            var publico = Assert.Single(catalogo, s => s.Id == servicoId);
+            var protegido = Assert.Single(await ListarServicos(cliente), s => s.Id == servicoId);
+            var esperado = (novosDados.nome, novosDados.preco, novosDados.duracaoMinutos);
+            Assert.Equal(esperado, (publico.Nome, publico.Preco, publico.DuracaoMinutos));
+            Assert.Equal(esperado, (protegido.Nome, protegido.Preco, protegido.DuracaoMinutos));
+
+            var posterior = await Reservar();
+            Assert.Equal(esperado, (posterior.ServicoNome, posterior.Preco, posterior.DuracaoMinutos));
+            var historico = (await cliente.GetFromJsonAsync<List<AgendamentoResponse>>("/api/agendamentos", JsonOpts))!;
+            Assert.Equal(anterior, Assert.Single(historico, a => a.Id == anterior.Id));
+
+            var linhas = await db.Agendamentos.Where(a => a.ServicoId == servicoId).AsNoTracking().ToListAsync();
+            Assert.Equal(20d, (linhas.Single(a => a.Id == anterior.Id).FimUtc - linhas.Single(a => a.Id == anterior.Id).InicioUtc).TotalMinutes);
+            Assert.Equal(50d, (linhas.Single(a => a.Id == posterior.Id).FimUtc - linhas.Single(a => a.Id == posterior.Id).InicioUtc).TotalMinutes);
+        }
+        finally
+        {
+            // FK em cascata: remove apenas o serviço criado para este teste e suas reservas.
+            db.Servicos.Remove(servico);
+            await db.SaveChangesAsync();
+        }
+    }
+
     private async Task<ResultadoCorrida> DispararCorridaConcluirVsCancelar(string preferirVencedor)
     {
         _factory.LockGate.Prefer(preferirVencedor);

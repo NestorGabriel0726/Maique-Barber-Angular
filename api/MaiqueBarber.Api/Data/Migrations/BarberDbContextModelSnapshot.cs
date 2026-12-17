@@ -37,6 +37,9 @@ namespace MaiqueBarber.Api.Data.Migrations
                     b.Property<DateTimeOffset>("CriadoEm")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("DuracaoMinutosReservada")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset>("FimUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -47,8 +50,17 @@ namespace MaiqueBarber.Api.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<decimal>("PrecoReservado")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
                     b.Property<Guid>("ServicoId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("ServicoNomeReservado")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -129,6 +141,10 @@ namespace MaiqueBarber.Api.Data.Migrations
 
                     b.Property<bool>("Ativo")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(240)
+                        .HasColumnType("character varying(240)");
 
                     b.Property<int>("DuracaoMinutos")
                         .HasColumnType("integer");

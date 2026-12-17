@@ -13,9 +13,6 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
         if (!DateOnly.TryParse(request.Data, out var data) || !TimeOnly.TryParse(request.Horario, out var horario))
             throw new ApiException(StatusCodes.Status400BadRequest, "Data ou horário inválidos.");
 
-        var servico = await servicos.BuscarAtivo(request.ServicoId)
-            ?? throw new ApiException(StatusCodes.Status404NotFound, "Serviço não encontrado.");
-
         var cliente = await usuarios.Buscar(clienteId)
             ?? throw new ApiException(StatusCodes.Status404NotFound, "Cliente não encontrado.");
 
@@ -23,19 +20,23 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
             throw new ApiException(StatusCodes.Status403Forbidden, "Apenas clientes podem criar reservas.");
 
         var inicioUtc = TimeZoneHelper.LocalDateTimeToUtc(data, horario);
-        var fimUtc = inicioUtc.AddMinutes(servico.DuracaoMinutos);
 
         if (inicioUtc <= clock.GetUtcNow())
             throw new ApiException(StatusCodes.Status400BadRequest, "Não é possível agendar no passado.");
-
-        if (!await CabeNoExpediente(data, horario, servico.DuracaoMinutos))
-            throw new ApiException(StatusCodes.Status400BadRequest, "Horário fora do expediente ou da duração do serviço.");
 
         var id = Guid.NewGuid();
         try
         {
             await agenda.ExecutarEmTransacao(async () =>
             {
+                // A mesma versão do serviço define duração, conflito e valores gravados.
+                var servico = await servicos.BuscarAtivo(request.ServicoId)
+                    ?? throw new ApiException(StatusCodes.Status404NotFound, "Serviço não encontrado.");
+                var fimUtc = inicioUtc.AddMinutes(servico.DuracaoMinutos);
+
+                if (!await CabeNoExpediente(data, horario, servico.DuracaoMinutos))
+                    throw new ApiException(StatusCodes.Status400BadRequest, "Horário fora do expediente ou da duração do serviço.");
+
                 if (await agenda.ExisteSobreposicao(inicioUtc, fimUtc))
                     throw new ApiException(StatusCodes.Status409Conflict, "Horário indisponível para a duração deste serviço.");
 
@@ -48,6 +49,9 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
                     Id = id,
                     ClienteId = clienteId,
                     ServicoId = servico.Id,
+                    ServicoNomeReservado = servico.Nome,
+                    PrecoReservado = servico.Preco,
+                    DuracaoMinutosReservada = servico.DuracaoMinutos,
                     InicioUtc = inicioUtc,
                     FimUtc = fimUtc,
                     Status = StatusAgendamento.Pendente,
@@ -201,9 +205,9 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
         var (data, horario) = TimeZoneHelper.FormatLocal(ag.InicioUtc);
         return new AgendamentoResponse(
             ag.Id,
-            ag.Servico.Nome,
-            ag.Servico.Preco,
-            ag.Servico.DuracaoMinutos,
+            ag.ServicoNomeReservado,
+            ag.PrecoReservado,
+            ag.DuracaoMinutosReservada,
             data,
             horario,
             StatusLabel(ag.Status),

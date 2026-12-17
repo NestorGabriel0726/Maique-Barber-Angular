@@ -30,6 +30,7 @@ public sealed class BarberDbContext(DbContextOptions<BarberDbContext> options) :
             e.HasKey(x => x.Id);
             e.Property(x => x.Nome).HasMaxLength(120).IsRequired();
             e.Property(x => x.Preco).HasPrecision(10, 2);
+            e.Property(x => x.Descricao).HasMaxLength(240);
         });
 
         modelBuilder.Entity<Expediente>(e =>
@@ -51,6 +52,8 @@ public sealed class BarberDbContext(DbContextOptions<BarberDbContext> options) :
             e.HasKey(x => x.Id);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.Observacao).HasMaxLength(500);
+            e.Property(x => x.ServicoNomeReservado).HasMaxLength(120).IsRequired();
+            e.Property(x => x.PrecoReservado).HasPrecision(10, 2);
             e.Property(x => x.TelefoneContato).HasMaxLength(20).IsRequired();
             e.HasOne(x => x.Cliente).WithMany(u => u.Agendamentos).HasForeignKey(x => x.ClienteId);
             e.HasOne(x => x.Servico).WithMany().HasForeignKey(x => x.ServicoId);

@@ -1,0 +1,59 @@
+<details #painel (toggle)="aoAbrir(painel.open)" class="painel-servicos">
+  <summary>Serviços e preços</summary>
+  <div class="painel-conteudo">
+    <p>As alterações valem para novas reservas. Os agendamentos já feitos mantêm os dados originais.</p>
+    @if (carregando()) {
+      <p role="status">Carregando serviços…</p>
+    }
+    @if (erro()) {
+      <p class="erro-servico" role="alert">{{ erro() }}</p>
+      @if (!editando() && !carregando()) {
+        <button type="button" (click)="carregar()">Tentar novamente</button>
+      }
+    }
+    @if (aviso()) {
+      <p role="status">{{ aviso() }}</p>
+    }
+    @if (!carregando()) {
+      <ul class="lista-servicos">
+        @for (servico of servicos(); track servico.id) {
+          <li>
+            <div class="servico-linha">
+              <div>
+                <strong>{{ servico.nome }}</strong>
+                <span>{{ formatarPreco(servico.preco) }} · {{ servico.duracaoMinutos }} min</span>
+              </div>
+              @if (!editando()) {
+                <button type="button" (click)="editar(servico)" [attr.aria-label]="'Editar ' + servico.nome">Editar</button>
+              }
+            </div>
+            @if (editando() === servico.id) {
+              <form [formGroup]="form" (ngSubmit)="salvar()">
+                <fieldset [disabled]="salvando()">
+                  <legend>Editar serviço</legend>
+                  <label class="nome-servico">Nome
+                    <input formControlName="nome" maxlength="120" required>
+                  </label>
+                  <label>Preço (R$)
+                    <input formControlName="preco" type="number" inputmode="decimal" min="0.01" max="99999999.99" step="0.01" required>
+                  </label>
+                  <label>Duração (min)
+                    <input formControlName="duracaoMinutos" type="number" inputmode="numeric" min="1" max="1440" step="1" required>
+                  </label>
+                  <div class="acoes-servico">
+                    <button type="submit">{{ salvando() ? 'Salvando…' : 'Salvar' }}</button>
+                    <button type="button" (click)="cancelar()">Cancelar</button>
+                  </div>
+                </fieldset>
+              </form>
+            }
+          </li>
+        } @empty {
+          @if (!erro()) {
+            <li>Nenhum serviço ativo no catálogo.</li>
+          }
+        }
+      </ul>
+    }
+  </div>
+</details>
