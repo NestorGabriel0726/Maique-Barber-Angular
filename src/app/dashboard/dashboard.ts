@@ -8,11 +8,12 @@ import { hojeNaBarbearia } from '../core/data-civil';
 import { AgendaService } from '../core/agenda.service';
 import { AgendamentoResponse } from '../core/api.models';
 import { ServicosPainel } from './servicos-painel';
+import { HorariosPainel } from './horarios-painel';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModalDirective, ServicosPainel],
+  imports: [CommonModule, FormsModule, ModalDirective, ServicosPainel, HorariosPainel],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })

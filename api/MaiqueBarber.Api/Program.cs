@@ -44,6 +44,7 @@ builder.Services.AddScoped<AgendaRepository>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<PerfilService>();
 builder.Services.AddScoped<CatalogoService>();
+builder.Services.AddScoped<HorariosService>();
 builder.Services.AddScoped<DisponibilidadeService>();
 builder.Services.AddScoped<AgendamentoService>();
 builder.Services.AddSingleton<TokenService>();

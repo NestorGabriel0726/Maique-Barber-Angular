@@ -14,7 +14,21 @@
 
       <div class="info-item">
         <span class="icone">⏰</span>
-        <p><strong>Horário de Funcionamento:</strong><br> Terça a Sábado (09h às 20h)</p>
+        <div>
+          <p><strong>Horário de funcionamento:</strong></p>
+          @if (expediente(); as dias) {
+            @for (dia of dias; track dia) {
+              <p>{{ dia }}</p>
+            } @empty {
+              <p>Sem expediente cadastrado.</p>
+            }
+            @if (dias.length) { <p>Consulte a agenda para confirmar a disponibilidade na data.</p> }
+          } @else if (falhou()) {
+            <p>Confirme os horários pelo WhatsApp.</p>
+          } @else {
+            <p>Consultando horários…</p>
+          }
+        </div>
       </div>
 
       <div class="whatsapp-box">

@@ -14,6 +14,49 @@ public sealed class AgendaRepository(BarberDbContext db, IAgendamentoLockGate lo
             .OrderBy(e => e.InicioLocal)
             .ToListAsync();
 
+    public Task<List<Expediente>> ListarExpedienteSemanal() =>
+        db.Expedientes.AsNoTracking().Where(e => e.Ativo)
+            .OrderBy(e => e.DiaSemana).ThenBy(e => e.InicioLocal).ToListAsync();
+
+    public async Task SubstituirExpediente(int dia, IReadOnlyList<Expediente> periodos)
+    {
+        var existentes = db.Expedientes.Where(e => e.DiaSemana == dia);
+        if (periodos.Count == 0)
+            await existentes.Where(e => e.Ativo).ExecuteUpdateAsync(p => p.SetProperty(e => e.Ativo, false));
+        else
+            await existentes.ExecuteDeleteAsync();
+        db.Expedientes.AddRange(periodos);
+        await Salvar();
+    }
+
+    public Task<List<IntervaloAgenda>> ListarIntervalosVigentes(DateTimeOffset agora) =>
+        db.Agendamentos.AsNoTracking()
+            .Where(a => a.Status != StatusAgendamento.Cancelado && a.FimUtc > agora)
+            .OrderBy(a => a.InicioUtc).Select(a => new IntervaloAgenda(a.InicioUtc, a.FimUtc)).ToListAsync();
+
+    public Task<IntervaloAgenda?> PrimeiroIntervaloSobreposto(DateTimeOffset inicioUtc, DateTimeOffset fimUtc) =>
+        ConsultarSobrepostos(inicioUtc, fimUtc).AsNoTracking()
+            .OrderBy(a => a.InicioUtc)
+            .Select(a => new IntervaloAgenda(a.InicioUtc, a.FimUtc)).FirstOrDefaultAsync();
+
+    public Task<List<Bloqueio>> ListarBloqueiosVigentes(DateTimeOffset agora) =>
+        db.Bloqueios.AsNoTracking().Where(b => b.FimUtc > agora).OrderBy(b => b.InicioUtc).ToListAsync();
+
+    public Task<Bloqueio?> BuscarBloqueio(Guid id) =>
+        db.Bloqueios.SingleOrDefaultAsync(b => b.Id == id);
+
+    public async Task InserirBloqueio(Bloqueio bloqueio)
+    {
+        db.Bloqueios.Add(bloqueio);
+        await Salvar();
+    }
+
+    public async Task RemoverBloqueio(Bloqueio bloqueio)
+    {
+        db.Bloqueios.Remove(bloqueio);
+        await Salvar();
+    }
+
     private IQueryable<Agendamento> ConsultarSobrepostos(DateTimeOffset inicioUtc, DateTimeOffset fimUtc) =>
         db.Agendamentos.Where(a => a.Status != StatusAgendamento.Cancelado
                                     && a.InicioUtc < fimUtc && inicioUtc < a.FimUtc);

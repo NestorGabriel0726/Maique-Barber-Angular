@@ -1,0 +1,60 @@
+<details #painel (toggle)="aoAbrir(painel.open)">
+  <summary>Horários e folgas</summary>
+  <div class="horarios-conteudo">
+    <p>Altere o expediente ou marque um dia inteiro de folga. Se houver conflito, a alteração não será salva e a reserva ficará intacta.</p>
+    @if (carregando()) { <p role="status">Carregando horários…</p> }
+    @if (erro()) {
+      <p class="horario-erro" role="alert">{{ erro() }}</p>
+      @if (!horarios()) { <button type="button" (click)="carregar()">Tentar novamente</button> }
+    }
+    @if (aviso()) { <p role="status">{{ aviso() }}</p> }
+
+    @if (horarios(); as dados) {
+      <form #expediente="ngForm" (ngSubmit)="expediente.valid && salvarExpediente()">
+        <fieldset [disabled]="salvando()">
+          <legend>Expediente semanal</legend>
+          <label>Dia da semana
+            <select name="dia" [ngModel]="dia" (ngModelChange)="escolherDia($event)">
+              @for (nome of dias; track nome; let i = $index) {
+                <option [ngValue]="i">{{ nome }}</option>
+              }
+            </select>
+          </label>
+          <p>Para fazer um intervalo, divida o dia em períodos. Sem períodos, o dia fica fechado ao salvar.</p>
+          @for (periodo of periodos; track periodo; let i = $index) {
+            <div class="periodo">
+              <label>Abre às <input type="time" [name]="'inicio-' + i" [(ngModel)]="periodo.inicio" required></label>
+              <label>Fecha às <input type="time" [name]="'fim-' + i" [(ngModel)]="periodo.fim" required></label>
+              <button type="button" [attr.aria-label]="'Retirar período ' + (i + 1)" (click)="periodos.splice(i, 1)">Retirar</button>
+            </div>
+          } @empty { <p>Sem expediente nesse dia.</p> }
+          <div class="horarios-acoes">
+            <button type="button" [disabled]="periodos.length >= 6" (click)="adicionarPeriodo()">Adicionar período</button>
+            <button type="submit" class="salvar" [disabled]="expediente.invalid">Salvar expediente</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <form #formFolga="ngForm" (ngSubmit)="formFolga.valid && salvarFolga()">
+        <fieldset [disabled]="salvando()">
+          <legend>Folgas e feriados</legend>
+          <div class="folga-campos">
+            <label>Data da folga <input type="date" name="dataFolga" [(ngModel)]="dataFolga" [min]="hoje" required></label>
+            <label>Motivo (opcional, só no painel) <input name="motivoFolga" [(ngModel)]="motivoFolga" maxlength="200"></label>
+          </div>
+          <button type="submit" class="salvar" [disabled]="formFolga.invalid">Adicionar folga</button>
+        </fieldset>
+      </form>
+
+      <ul class="folgas">
+        @for (folga of dados.folgas; track folga.id) {
+          <li>
+            <span>{{ dataBr(folga.data) }} @if (folga.motivo) { · {{ folga.motivo }} }</span>
+            <button type="button" [disabled]="salvando()" (click)="removerFolga(folga.id)"
+              [attr.aria-label]="'Remover folga de ' + dataBr(folga.data)">Remover</button>
+          </li>
+        } @empty { <li>Nenhuma folga programada.</li> }
+      </ul>
+    }
+  </div>
+</details>

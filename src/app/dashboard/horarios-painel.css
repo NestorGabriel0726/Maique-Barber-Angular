@@ -1,0 +1,30 @@
+:host { display: block; margin-top: 16px; }
+details { background: var(--bg-card); border: 1px solid var(--cor-borda); border-radius: 8px; }
+summary { cursor: pointer; padding: 16px; font-weight: 700; }
+.horarios-conteudo { padding: 0 16px 16px; }
+p { color: var(--texto-mutado); }
+.horario-erro { color: var(--cancelado); }
+form { border-top: 1px solid var(--cor-borda); margin-top: 16px; padding-top: 16px; }
+fieldset { display: grid; gap: 12px; min-inline-size: 0; border: 0; margin: 0; padding: 0; }
+legend { font-weight: 700; padding: 0; margin-bottom: 12px; }
+label { display: grid; gap: 6px; font-size: .94rem; }
+.periodo, .folga-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+.folga-campos { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.horarios-acoes, .folgas li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.folgas { padding: 0; margin: 16px 0 0; list-style: none; }
+.folgas li { justify-content: space-between; border-top: 1px solid var(--cor-borda); padding: 8px 0; }
+.folgas span { overflow-wrap: anywhere; }
+input, select, button {
+  min-height: 44px; background: var(--bg-input); color: var(--texto-claro);
+  border: 1px solid var(--cor-borda); border-radius: 6px; font: inherit; padding: 8px 10px;
+}
+input, select { min-width: 0; width: 100%; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .65; }
+button.salvar { border-color: var(--primaria); color: var(--primaria); font-weight: 700; justify-self: start; }
+:where(input,select,button,summary):focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+@media (max-width: 480px) {
+  .periodo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .periodo button { grid-column: 1 / -1; justify-self: start; }
+  .folga-campos { grid-template-columns: 1fr; }
+}

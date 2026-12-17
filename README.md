@@ -57,6 +57,12 @@ No painel do barbeiro, abra **Serviços e preços** para alterar nome, valor e d
 
 O catálogo novo vale para as próximas reservas. As já feitas guardam nome, preço e duração próprios. Ao subir a API, a migration preenche as reservas anteriores com nome e preço do catálogo vigente (não havia edição na aplicação) e calcula a duração pelos horários gravados.
 
+### Horários e folgas
+
+No painel, o barbeiro pode mudar o expediente semanal e registrar folgas por data. Para almoço ou outro intervalo, divida o expediente em dois períodos. Um dia sem períodos fica fechado. Se uma alteração conflitar com uma reserva existente, a API retorna `409` e mantém a reserva e os horários anteriores.
+
+A seção de contato da página inicial mostra o expediente registrado. O agendamento usa esse expediente e considera as folgas; o motivo da folga é visível apenas no painel. O horário usado é o de Salvador (`America/Bahia`).
+
 ## Front Angular
 
 ```bash

@@ -32,8 +32,9 @@ public sealed class DisponibilidadeService(AgendaRepository agenda, ServicoRepos
 
         foreach (var janela in janelas)
         {
-            for (var t = janela.InicioLocal; t < janela.FimLocal; t = t.AddMinutes(GradeMinutos))
+            for (var ticks = janela.InicioLocal.Ticks; ticks < janela.FimLocal.Ticks; ticks += TimeSpan.TicksPerMinute * GradeMinutos)
             {
+                var t = new TimeOnly(ticks);
                 var inicioUtc = TimeZoneHelper.LocalDateTimeToUtc(data, t);
                 var fimUtc = inicioUtc.AddMinutes(servico.DuracaoMinutos);
                 var fimLocal = TimeZoneHelper.ToBahia(fimUtc);

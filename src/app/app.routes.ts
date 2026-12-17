@@ -3,7 +3,6 @@ import { CanActivateFn, Router, Routes } from '@angular/router';
 import { Login } from './login/login/login';
 import { Home } from './componentes/home/home';
 import { AgendamentoComponent } from './agendamento/agendamento';
-import { DashboardComponent } from './dashboard/dashboard';
 import { AuthService } from './login/auth.service';
 
 const apenasLogado: CanActivateFn = () => {
@@ -33,6 +32,6 @@ export const routes: Routes = [
   { path: '', component: Home, pathMatch: 'full' },
   { path: 'login', component: Login },
   { path: 'agendamento', component: AgendamentoComponent, canActivate: [apenasLogado, apenasCliente] },
-  { path: 'dashboard', component: DashboardComponent, canActivate: [apenasLogado, apenasBarbeiro] },
+  { path: 'dashboard', loadComponent: () => import('./dashboard/dashboard').then(m => m.DashboardComponent), canActivate: [apenasLogado, apenasBarbeiro] },
   { path: '**', redirectTo: '' }
 ];
