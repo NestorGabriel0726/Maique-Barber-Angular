@@ -87,6 +87,12 @@ chmod +x scripts/ensaio-wifi.sh
 
 O `npm start` normal **não** muda: o ensaio usa `npm run start:ensaio` (configuration `ensaio` + `proxy.conf.json`). Sem deploy, sem Firebase, sem GitHub Pages nesta etapa.
 
+## Como a API está organizada
+
+- `Controllers`: recebem as requisições e entregam as respostas HTTP.
+- `Services`: separam autenticação, perfil, catálogo, disponibilidade e agendamento. É aqui que ficam as regras, como o prazo para cancelar.
+- `Data/Repositories`: concentram as consultas, a gravação e as transações do PostgreSQL. A trava usada para concluir ou cancelar uma reserva continua na mesma transação da alteração.
+
 ## Testes
 
 ```bash

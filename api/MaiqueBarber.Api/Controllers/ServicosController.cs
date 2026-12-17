@@ -8,11 +8,11 @@ namespace MaiqueBarber.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/servicos")]
-public sealed class ServicosController(BarberService barber) : ControllerBase
+public sealed class ServicosController(CatalogoService service) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<ServicoResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<IReadOnlyList<ServicoResponse>>> Listar() =>
-        Ok(await barber.ListarServicos());
+        Ok(await service.ListarServicos());
 }

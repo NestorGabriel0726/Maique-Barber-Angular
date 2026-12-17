@@ -1,0 +1,104 @@
+using System.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+
+namespace MaiqueBarber.Api.Data.Repositories;
+
+public sealed record IntervaloAgenda(DateTimeOffset InicioUtc, DateTimeOffset FimUtc);
+
+public sealed class AgendaRepository(BarberDbContext db, IAgendamentoLockGate lockGate)
+{
+    public Task<List<Expediente>> ListarExpediente(int diaSemana) =>
+        db.Expedientes.AsNoTracking()
+            .Where(e => e.Ativo && e.DiaSemana == diaSemana)
+            .OrderBy(e => e.InicioLocal)
+            .ToListAsync();
+
+    private IQueryable<Agendamento> ConsultarSobrepostos(DateTimeOffset inicioUtc, DateTimeOffset fimUtc) =>
+        db.Agendamentos.Where(a => a.Status != StatusAgendamento.Cancelado
+                                    && a.InicioUtc < fimUtc && inicioUtc < a.FimUtc);
+
+    private IQueryable<Bloqueio> ConsultarBloqueios(DateTimeOffset inicioUtc, DateTimeOffset fimUtc) =>
+        db.Bloqueios.Where(b => b.InicioUtc < fimUtc && inicioUtc < b.FimUtc);
+
+    public Task<bool> ExisteSobreposicao(DateTimeOffset inicioUtc, DateTimeOffset fimUtc) =>
+        ConsultarSobrepostos(inicioUtc, fimUtc).AnyAsync();
+
+    public Task<bool> ExisteBloqueio(DateTimeOffset inicioUtc, DateTimeOffset fimUtc) =>
+        ConsultarBloqueios(inicioUtc, fimUtc).AnyAsync();
+
+    public Task<List<IntervaloAgenda>> ListarOcupados(DateTimeOffset inicioUtc, DateTimeOffset fimUtc) =>
+        ConsultarSobrepostos(inicioUtc, fimUtc).AsNoTracking()
+            .Select(a => new IntervaloAgenda(a.InicioUtc, a.FimUtc)).ToListAsync();
+
+    public Task<List<IntervaloAgenda>> ListarBloqueios(DateTimeOffset inicioUtc, DateTimeOffset fimUtc) =>
+        ConsultarBloqueios(inicioUtc, fimUtc).AsNoTracking()
+            .Select(b => new IntervaloAgenda(b.InicioUtc, b.FimUtc)).ToListAsync();
+
+    private IQueryable<Agendamento> ConsultarComDetalhes() =>
+        db.Agendamentos.AsNoTracking().Include(a => a.Servico).Include(a => a.Cliente);
+
+    public Task<Agendamento> BuscarComDetalhes(Guid id) =>
+        ConsultarComDetalhes().SingleAsync(a => a.Id == id);
+
+    public Task<Agendamento?> Buscar(Guid id) =>
+        db.Agendamentos.AsNoTracking().SingleOrDefaultAsync(a => a.Id == id);
+
+    public Task<List<Agendamento>> ListarDoCliente(Guid clienteId) =>
+        ConsultarComDetalhes().Where(a => a.ClienteId == clienteId)
+            .OrderByDescending(a => a.InicioUtc).ToListAsync();
+
+    public Task<List<Agendamento>> ListarDoDia(DateTimeOffset inicio, DateTimeOffset fim) =>
+        ConsultarComDetalhes().Where(a => a.InicioUtc >= inicio && a.InicioUtc < fim)
+            .OrderBy(a => a.InicioUtc).ToListAsync();
+
+    public async Task Inserir(Agendamento agendamento)
+    {
+        db.Agendamentos.Add(agendamento);
+        await Salvar();
+    }
+
+    public Task Salvar() => db.SaveChangesAsync();
+
+    /// <summary>Executa leitura, decisão e gravação sob a mesma transação.</summary>
+    public async Task ExecutarEmTransacao(Func<Task> acao, bool converterFalhaDeGravacaoEmConflito = false)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        try
+        {
+            await acao();
+            await tx.CommitAsync();
+        }
+        catch (Exception ex) when (ConflitoPersistencia.EhConcorrencia(ex)
+                                   || (converterFalhaDeGravacaoEmConflito && ex is DbUpdateException))
+        {
+            db.ChangeTracker.Clear();
+            try { await tx.RollbackAsync(); } catch { /* já encerrada */ }
+            throw new ConflitoPersistenciaException(ex);
+        }
+    }
+
+    /// <summary>Bloqueia a linha até o fim da transação para serializar concluir e cancelar.</summary>
+    public async Task<Agendamento?> CarregarParaAtualizar(Guid id, string operacao)
+    {
+        var tx = db.Database.CurrentTransaction
+            ?? throw new InvalidOperationException("A atualização exige uma transação de agenda.");
+
+        await lockGate.BeforeAcquireAsync(operacao, id);
+
+        var connection = db.Database.GetDbConnection();
+        await using (var cmd = connection.CreateCommand())
+        {
+            cmd.Transaction = tx.GetDbTransaction();
+            cmd.CommandText = """SELECT 1 FROM agendamentos WHERE "Id" = @id FOR UPDATE""";
+            var p = cmd.CreateParameter();
+            p.ParameterName = "id";
+            p.Value = id;
+            cmd.Parameters.Add(p);
+            await cmd.ExecuteScalarAsync();
+        }
+
+        await lockGate.AfterAcquireAsync(operacao, id);
+        return await db.Agendamentos.SingleOrDefaultAsync(a => a.Id == id);
+    }
+}

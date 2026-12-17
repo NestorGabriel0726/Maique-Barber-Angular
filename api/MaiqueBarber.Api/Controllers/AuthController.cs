@@ -9,18 +9,18 @@ namespace MaiqueBarber.Api.Controllers;
 [AllowAnonymous]
 [Route("api/auth")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class AuthController(BarberService barber) : ControllerBase
+public sealed class AuthController(AuthService service) : ControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<TokenResponse>> Register(RegistroRequest request) =>
-        Ok(await barber.Registrar(request));
+        Ok(await service.Registrar(request));
 
     [HttpPost("login")]
     [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<TokenResponse>> Login(LoginRequest request) =>
-        Ok(await barber.Login(request));
+        Ok(await service.Login(request));
 }

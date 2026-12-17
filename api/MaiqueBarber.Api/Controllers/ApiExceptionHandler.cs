@@ -1,3 +1,4 @@
+using MaiqueBarber.Api.Data.Repositories;
 using MaiqueBarber.Api.Services;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -23,7 +24,7 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
         }
 
         // Conflito de serialização/concorrência que escapou do serviço → 409 (não 500).
-        if (BarberService.IsConcurrencyConflict(exception))
+        if (ConflitoPersistencia.EhConcorrencia(exception))
         {
             logger.LogWarning(exception, "Conflito de concorrência na API.");
             var problem = new ProblemDetails

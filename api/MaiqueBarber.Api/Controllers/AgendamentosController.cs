@@ -10,7 +10,7 @@ namespace MaiqueBarber.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/agendamentos")]
-public sealed class AgendamentosController(BarberService barber) : ControllerBase
+public sealed class AgendamentosController(AgendamentoService service) : ControllerBase
 {
     private Guid UsuarioId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private PapelUsuario Papel => Enum.Parse<PapelUsuario>(User.FindFirstValue(ClaimTypes.Role)!);
@@ -19,7 +19,7 @@ public sealed class AgendamentosController(BarberService barber) : ControllerBas
     [Authorize(Roles = nameof(PapelUsuario.Cliente))]
     [ProducesResponseType(typeof(IReadOnlyList<AgendamentoResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<AgendamentoResponse>>> Historico() =>
-        Ok(await barber.HistoricoCliente(UsuarioId));
+        Ok(await service.HistoricoCliente(UsuarioId));
 
     [HttpPost]
     [Authorize(Roles = nameof(PapelUsuario.Cliente))]
@@ -28,7 +28,7 @@ public sealed class AgendamentosController(BarberService barber) : ControllerBas
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<AgendamentoResponse>> Criar(CriarAgendamentoRequest request)
     {
-        var criado = await barber.CriarAgendamento(UsuarioId, request);
+        var criado = await service.CriarAgendamento(UsuarioId, request);
         return CreatedAtAction(nameof(Historico), criado);
     }
 
@@ -39,7 +39,7 @@ public sealed class AgendamentosController(BarberService barber) : ControllerBas
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Cancelar(Guid id)
     {
-        await barber.CancelarAgendamento(UsuarioId, Papel, id);
+        await service.CancelarAgendamento(UsuarioId, Papel, id);
         return NoContent();
     }
 }

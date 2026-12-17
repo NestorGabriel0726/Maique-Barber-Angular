@@ -9,17 +9,17 @@ namespace MaiqueBarber.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/clientes")]
-public sealed class ClientesController(BarberService barber) : ControllerBase
+public sealed class ClientesController(PerfilService service) : ControllerBase
 {
     private Guid UsuarioId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [HttpGet("me")]
     [ProducesResponseType(typeof(PerfilResponse), StatusCodes.Status200OK)]
-    public async Task<ActionResult<PerfilResponse>> Me() => Ok(await barber.ObterPerfil(UsuarioId));
+    public async Task<ActionResult<PerfilResponse>> Me() => Ok(await service.ObterPerfil(UsuarioId));
 
     [HttpPut("me")]
     [ProducesResponseType(typeof(PerfilResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PerfilResponse>> Atualizar(AtualizarPerfilRequest request) =>
-        Ok(await barber.AtualizarPerfil(UsuarioId, request));
+        Ok(await service.AtualizarPerfil(UsuarioId, request));
 }

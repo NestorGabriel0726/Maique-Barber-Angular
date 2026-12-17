@@ -8,12 +8,12 @@ namespace MaiqueBarber.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/disponibilidade")]
-public sealed class DisponibilidadeController(BarberService barber) : ControllerBase
+public sealed class DisponibilidadeController(DisponibilidadeService service) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(DisponibilidadeResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<DisponibilidadeResponse>> Obter(
         [FromQuery] string data,
         [FromQuery] Guid servicoId) =>
-        Ok(await barber.Disponibilidade(data, servicoId));
+        Ok(await service.Disponibilidade(data, servicoId));
 }

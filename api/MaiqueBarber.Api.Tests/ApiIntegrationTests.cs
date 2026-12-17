@@ -4,6 +4,8 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using MaiqueBarber.Api.Data;
+using MaiqueBarber.Api.Data.Repositories;
+using MaiqueBarber.Api.DTOs;
 using MaiqueBarber.Api.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -23,6 +25,32 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiFactory>
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
     public ApiIntegrationTests(ApiFactory factory) => _factory = factory;
+
+    [Fact]
+    public async Task Perfil_AtualizaSomenteNomeETelefone_EPersiste()
+    {
+        using var cliente = await ClienteAutenticado();
+        var antes = (await cliente.GetFromJsonAsync<PerfilResponse>("/api/clientes/me", JsonOpts))!;
+
+        using var resposta = await cliente.PutAsJsonAsync("/api/clientes/me", new
+        {
+            nome = "  Cliente Renomeado  ",
+            telefone = "71987654321"
+        });
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        var esperado = antes with { Nome = "Cliente Renomeado", Telefone = "(71) 98765-4321" };
+        Assert.Equal(esperado, await resposta.Content.ReadFromJsonAsync<PerfilResponse>(JsonOpts));
+        Assert.Equal(esperado, await cliente.GetFromJsonAsync<PerfilResponse>("/api/clientes/me", JsonOpts));
+
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<BarberDbContext>();
+        var salvo = await db.Usuarios.AsNoTracking().SingleAsync(u => u.Id == antes.Id);
+        Assert.Equal(esperado.Nome, salvo.Nome);
+        Assert.Equal(esperado.Telefone, salvo.Telefone);
+        Assert.Equal(antes.Email, salvo.Email);
+        Assert.Equal(PapelUsuario.Cliente, salvo.Papel);
+    }
 
     [Fact]
     public async Task Concorrencia_HorariosSobrepostos_Um201_Um409_ESoUmaNoBanco()

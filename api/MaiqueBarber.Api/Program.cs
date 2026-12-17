@@ -1,6 +1,7 @@
 using System.Text;
 using MaiqueBarber.Api.Controllers;
 using MaiqueBarber.Api.Data;
+using MaiqueBarber.Api.Data.Repositories;
 using MaiqueBarber.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
@@ -37,7 +38,14 @@ builder.Services.AddDbContext<BarberDbContext>(options =>
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IAgendamentoLockGate, NoopAgendamentoLockGate>();
-builder.Services.AddScoped<BarberService>();
+builder.Services.AddScoped<UsuarioRepository>();
+builder.Services.AddScoped<ServicoRepository>();
+builder.Services.AddScoped<AgendaRepository>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<PerfilService>();
+builder.Services.AddScoped<CatalogoService>();
+builder.Services.AddScoped<DisponibilidadeService>();
+builder.Services.AddScoped<AgendamentoService>();
 builder.Services.AddSingleton<TokenService>();
 
 var corsOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>()

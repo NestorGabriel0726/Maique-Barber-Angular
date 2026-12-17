@@ -1,4 +1,4 @@
-namespace MaiqueBarber.Api.Services;
+namespace MaiqueBarber.Api.Data.Repositories;
 
 /// <summary>
 /// Gancho de sincronização para testes de corrida (produção: no-op).
