@@ -10,7 +10,7 @@ namespace MaiqueBarber.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/agendamentos")]
-public sealed class AgendamentosController(AgendamentoService service) : ControllerBase
+public sealed class AgendamentosController(AgendamentoService service, IConfiguration configuration) : ControllerBase
 {
     private Guid UsuarioId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private PapelUsuario Papel => Enum.Parse<PapelUsuario>(User.FindFirstValue(ClaimTypes.Role)!);
@@ -28,6 +28,8 @@ public sealed class AgendamentosController(AgendamentoService service) : Control
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<AgendamentoResponse>> Criar(CriarAgendamentoRequest request)
     {
+        if (!configuration.GetValue("Operacao:ReceberReservas", true))
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { mensagem = "Os agendamentos online ainda não foram abertos." });
         var criado = await service.CriarAgendamento(UsuarioId, request);
         return CreatedAtAction(nameof(Historico), criado);
     }

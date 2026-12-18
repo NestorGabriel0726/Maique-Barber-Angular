@@ -19,6 +19,8 @@ public sealed class AuthController(AuthService service, IConfiguration configura
     {
         if (configuration.GetValue("Previa:Enabled", false))
             return StatusCode(StatusCodes.Status403Forbidden, new { mensagem = "Prévia de teste. Use uma das contas fictícias fornecidas." });
+        if (!configuration.GetValue("Operacao:ReceberReservas", true))
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { mensagem = "Os agendamentos online ainda não foram abertos." });
         return Ok(await service.Registrar(request));
     }
 

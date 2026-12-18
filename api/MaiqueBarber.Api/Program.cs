@@ -31,19 +31,20 @@ builder.Services.AddControllers()
     });
 
 var previa = builder.Configuration.GetValue("Previa:Enabled", false);
-const string esquemaPrevia = "maique_previa";
+var esquemaOperacao = builder.Configuration.GetValue("Operacao:SchemaIsolado", false);
+var esquema = previa ? "maique_previa" : esquemaOperacao ? "maique_operacao" : null;
 builder.Services.AddDbContext<BarberDbContext>(options =>
 {
     var connection = builder.Configuration.GetConnectionString("Barber")
         ?? throw new InvalidOperationException("Configure ConnectionStrings:Barber.");
-    if (!previa)
+    if (esquema is null)
     {
         options.UseNpgsql(connection);
         return;
     }
-    var isolada = new NpgsqlConnectionStringBuilder(connection) { SearchPath = esquemaPrevia };
+    var isolada = new NpgsqlConnectionStringBuilder(connection) { SearchPath = esquema };
     options.UseNpgsql(isolada.ConnectionString, pg =>
-        pg.MigrationsHistoryTable("__EFMigrationsHistory", esquemaPrevia));
+        pg.MigrationsHistoryTable("__EFMigrationsHistory", esquema));
 });
 
 builder.Services.AddSingleton(TimeProvider.System);
@@ -139,7 +140,19 @@ using (var scope = app.Services.CreateScope())
     else if (app.Environment.IsProduction() && app.Configuration.GetValue("Demo:Enabled", false))
         throw new InvalidOperationException("Dados fictícios em produção requerem Previa:Enabled=true.");
 
+    if (!previa && esquemaOperacao)
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE SCHEMA IF NOT EXISTS maique_operacao;
+            REVOKE ALL ON SCHEMA maique_operacao FROM PUBLIC;
+            """);
+
     await DemoSeed.ApplyAsync(db, app.Configuration, logger);
+    if (app.Configuration.GetValue("Lancamento:Enabled", false))
+    {
+        if (previa || !esquemaOperacao || app.Configuration.GetValue("Demo:Enabled", false))
+            throw new InvalidOperationException("A configuração oficial exige o esquema isolado e o modo de prévia desligado.");
+        await LancamentoSeed.ApplyAsync(db, app.Configuration, logger);
+    }
 }
 
 app.UseExceptionHandler();
