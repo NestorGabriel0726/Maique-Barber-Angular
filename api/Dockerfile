@@ -10,5 +10,8 @@ WORKDIR /app
 ENV ASPNETCORE_ENVIRONMENT=Production ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 COPY --from=build /out/ .
+# Public Supabase CA; only Npgsql trusts this CA for its database connections.
+COPY certs/supabase-root-2021.crt /app/certs/supabase-root-2021.crt
+ENV PGSSLROOTCERT=/app/certs/supabase-root-2021.crt
 USER $APP_UID
 ENTRYPOINT ["dotnet", "MaiqueBarber.Api.dll"]
