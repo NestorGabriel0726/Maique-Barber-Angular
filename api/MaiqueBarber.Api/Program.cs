@@ -111,15 +111,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<BarberDbContext>();
     var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DemoSeed");
-    try
-    {
-        await DemoSeed.ApplyAsync(db, app.Configuration, logger);
-    }
-    catch (Npgsql.NpgsqlException ex) when (ex.InnerException is System.Security.Authentication.AuthenticationException)
-    {
-        await DatabaseTlsProbe.LogAsync(app.Configuration.GetConnectionString("Barber"), logger);
-        throw;
-    }
+    await DemoSeed.ApplyAsync(db, app.Configuration, logger);
 }
 
 app.UseExceptionHandler();
