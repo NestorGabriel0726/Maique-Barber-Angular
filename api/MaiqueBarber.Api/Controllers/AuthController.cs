@@ -9,14 +9,18 @@ namespace MaiqueBarber.Api.Controllers;
 [AllowAnonymous]
 [Route("api/auth")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class AuthController(AuthService service) : ControllerBase
+public sealed class AuthController(AuthService service, IConfiguration configuration) : ControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<TokenResponse>> Register(RegistroRequest request) =>
-        Ok(await service.Registrar(request));
+    public async Task<ActionResult<TokenResponse>> Register(RegistroRequest request)
+    {
+        if (configuration.GetValue("Previa:Enabled", false))
+            return StatusCode(StatusCodes.Status403Forbidden, new { mensagem = "Prévia de teste. Use uma das contas fictícias fornecidas." });
+        return Ok(await service.Registrar(request));
+    }
 
     [HttpPost("login")]
     [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]

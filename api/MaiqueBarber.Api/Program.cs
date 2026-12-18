@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,11 +30,20 @@ builder.Services.AddControllers()
         };
     });
 
+var previa = builder.Configuration.GetValue("Previa:Enabled", false);
+const string esquemaPrevia = "maique_previa";
 builder.Services.AddDbContext<BarberDbContext>(options =>
 {
     var connection = builder.Configuration.GetConnectionString("Barber")
         ?? throw new InvalidOperationException("Configure ConnectionStrings:Barber.");
-    options.UseNpgsql(connection);
+    if (!previa)
+    {
+        options.UseNpgsql(connection);
+        return;
+    }
+    var isolada = new NpgsqlConnectionStringBuilder(connection) { SearchPath = esquemaPrevia };
+    options.UseNpgsql(isolada.ConnectionString, pg =>
+        pg.MigrationsHistoryTable("__EFMigrationsHistory", esquemaPrevia));
 });
 
 builder.Services.AddSingleton(TimeProvider.System);
@@ -111,6 +121,24 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<BarberDbContext>();
     var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DemoSeed");
+    if (previa)
+    {
+        if (!app.Configuration.GetValue("Demo:Enabled", false) ||
+            string.IsNullOrWhiteSpace(app.Configuration["Demo:BarbeiroEmail"]) ||
+            string.IsNullOrWhiteSpace(app.Configuration["Demo:ClienteEmail"]) ||
+            string.IsNullOrWhiteSpace(app.Configuration["Demo:BarbeiroSenha"]) ||
+            string.IsNullOrWhiteSpace(app.Configuration["Demo:ClienteSenha"]))
+            throw new InvalidOperationException("Configure as duas contas fictícias antes de iniciar a prévia.");
+
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE SCHEMA IF NOT EXISTS maique_previa;
+            REVOKE ALL ON SCHEMA maique_previa FROM PUBLIC;
+            """);
+        logger.LogInformation("Prévia ativa: dados isolados no esquema maique_previa.");
+    }
+    else if (app.Environment.IsProduction() && app.Configuration.GetValue("Demo:Enabled", false))
+        throw new InvalidOperationException("Dados fictícios em produção requerem Previa:Enabled=true.");
+
     await DemoSeed.ApplyAsync(db, app.Configuration, logger);
 }
 
