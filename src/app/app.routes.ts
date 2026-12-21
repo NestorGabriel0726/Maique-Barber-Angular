@@ -31,6 +31,10 @@ const apenasBarbeiro: CanActivateFn = () => {
 export const routes: Routes = [
   { path: '', component: Home, pathMatch: 'full' },
   { path: 'login', component: Login },
+  { path: 'minha-conta', canActivate: [apenasLogado], loadComponent: () => import('./conta/minha-conta').then(m => m.MinhaConta), title: 'Minha conta | Maique Barber' },
+  { path: 'recuperar-senha', loadComponent: () => import('./conta/acesso-conta').then(m => m.AcessoConta), data: { acaoConta: 'recuperar' }, title: 'Recuperar senha | Maique Barber' },
+  { path: 'redefinir-senha', loadComponent: () => import('./conta/acesso-conta').then(m => m.AcessoConta), data: { acaoConta: 'redefinir' }, title: 'Redefinir senha | Maique Barber' },
+  { path: 'confirmar-email', loadComponent: () => import('./conta/acesso-conta').then(m => m.AcessoConta), data: { acaoConta: 'confirmar' }, title: 'Confirmar e-mail | Maique Barber' },
   { path: 'ativar-convite', loadComponent: () => import('./login/ativar-convite').then(m => m.AtivarConvite) },
   { path: 'agendamento', component: AgendamentoComponent, canActivate: [apenasLogado, apenasCliente] },
   { path: 'dashboard', loadComponent: () => import('./dashboard/dashboard').then(m => m.DashboardComponent), canActivate: [apenasLogado, apenasBarbeiro] },

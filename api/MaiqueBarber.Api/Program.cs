@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using System.Threading.RateLimiting;
 using System.Text;
 using MaiqueBarber.Api.Controllers;
 using MaiqueBarber.Api.Data;
@@ -54,6 +56,26 @@ builder.Services.AddScoped<ServicoRepository>();
 builder.Services.AddScoped<AgendaRepository>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<PerfilService>();
+builder.Services.AddScoped<ContaService>();
+builder.Services.AddSingleton<FilaRecuperacao>();
+builder.Services.AddSingleton<IFilaRecuperacao>(p => p.GetRequiredService<FilaRecuperacao>());
+builder.Services.AddHostedService(p => p.GetRequiredService<FilaRecuperacao>());
+builder.Services.AddHttpClient<IContaEmail, ContaEmail>(http =>
+{
+    http.BaseAddress = new Uri("https://api.resend.com/");
+    http.Timeout = TimeSpan.FromSeconds(8);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("conta-credenciais", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0
+        }));
+});
 builder.Services.AddScoped<CatalogoService>();
 builder.Services.AddScoped<HorariosService>();
 builder.Services.AddScoped<DisponibilidadeService>();
@@ -97,6 +119,20 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         var jwtSecret = configuration["Jwt:Secret"];
         if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret) < 32)
             throw new InvalidOperationException("Configure Jwt:Secret com pelo menos 32 bytes (User Secrets ou env).");
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal;
+                var raw = principal?.FindFirstValue("ver_sessao");
+                var versao = Guid.Empty; // sessões antigas continuam válidas até alteração de credenciais
+                if (!Guid.TryParse(principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
+                    || (raw is not null && !Guid.TryParse(raw, out versao))
+                    || !await context.HttpContext.RequestServices.GetRequiredService<UsuarioRepository>().SessaoValida(id, versao))
+                    context.Fail("Sessão inválida.");
+            }
+        };
 
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -165,6 +201,7 @@ app.UseSwaggerUI(options =>
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "Maique Barber API v1");
 });
 app.UseCors("Front");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

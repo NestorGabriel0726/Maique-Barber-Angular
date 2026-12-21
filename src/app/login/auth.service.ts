@@ -80,6 +80,12 @@ export class AuthService {
     );
   }
 
+  sincronizarPerfil(perfil: PerfilResponse): void {
+    const atual = this.getUsuarioLogado();
+    if (!atual) return;
+    this.salvarUsuario({ ...atual, nome: perfil.nome, telefone: perfil.telefone });
+  }
+
   fazerLogout(): void {
     if (!this.isBrowser) return;
     localStorage.removeItem(TOKEN_KEY);

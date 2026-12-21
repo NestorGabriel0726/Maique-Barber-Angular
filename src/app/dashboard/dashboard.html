@@ -18,6 +18,10 @@
   </header>
 
   <main class="dashboard-container">
+    <nav class="mb-painel-nav" aria-label="Abas do painel">
+      <span aria-current="page">Painel do barbeiro</span>
+      <a routerLink="/minha-conta">Minha conta</a>
+    </nav>
     <div class="alerta-erro" *ngIf="erro" role="alert">{{ erro }}</div>
 
     <section class="filtro-painel">

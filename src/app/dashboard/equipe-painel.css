@@ -1,0 +1,66 @@
+:host { display: block; }
+.painel-equipe {
+  margin-top: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+}
+
+summary {
+  cursor: pointer;
+  padding: 16px;
+  font-weight: 700;
+}
+
+.painel-conteudo { padding: 0 16px 16px; }
+p, .membro span { color: var(--texto-mutado); }
+.equipe-erro { color: var(--cancelado); }
+
+form, .convite-link {
+  border-top: 1px solid var(--cor-borda);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+
+fieldset {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+legend { font-weight: 700; padding: 0; margin-bottom: 12px; }
+label { display: grid; min-width: 0; gap: 6px; font-size: .94rem; }
+.convite-campos, .convite-link-acoes { display: grid; align-items: end; gap: 10px; }
+.convite-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.convite-link-acoes { grid-template-columns: minmax(0, 1fr) auto; }
+
+.lista-equipe { list-style: none; padding: 0; margin: 16px 0 0; }
+.lista-equipe li { border-top: 1px solid var(--cor-borda); padding: 12px 0; }
+.membro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.membro > div { min-width: 0; }
+.membro strong, .membro span { display: block; overflow-wrap: anywhere; }
+.membro span { margin-top: 4px; }
+
+input, button {
+  min-height: 44px;
+  background: var(--bg-input);
+  color: var(--texto-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  font: inherit;
+  padding: 8px 10px;
+}
+
+input { min-width: 0; width: 100%; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .65; }
+button.salvar { border-color: var(--primaria); color: var(--primaria); font-weight: 700; justify-self: start; }
+:where(input, button, summary):focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+
+@media (max-width: 480px) {
+  .convite-campos, .convite-link-acoes { grid-template-columns: minmax(0, 1fr); }
+  .convite-link-acoes button { justify-self: start; }
+}

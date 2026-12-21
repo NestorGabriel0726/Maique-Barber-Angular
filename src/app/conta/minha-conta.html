@@ -1,0 +1,61 @@
+<header class="conta-cabecalho">
+  <nav class="conta-nav" aria-label="Navegação da conta">
+    @if (dados()) {
+      <a [routerLink]="rotaPainel">{{ tituloPainel }}</a>
+    }
+    <span aria-current="page">Minha conta</span>
+  </nav>
+</header>
+<main class="conta-main">
+  <h1>Minha conta</h1>
+  @if (senhaAlterada()) {
+    <div class="conta-card">
+      <p role="status">Senha alterada. Entre novamente com a senha nova.</p>
+      <a class="conta-acao" routerLink="/login">Entrar novamente</a>
+    </div>
+  } @else if (carregando()) {
+    <p role="status">Carregando seus dados…</p>
+  } @else if (falhaCarga()) {
+    <p role="alert">{{ falhaCarga() }}</p>
+    <a class="conta-acao" routerLink="/login">Voltar ao login</a>
+  } @else if (dados(); as perfil) {
+    <p>Atualize seus dados de contato e acesso.</p>
+    @if (mensagem()) { <p role="status">{{ mensagem() }}</p> }
+    @if (erro()) { <p role="alert">{{ erro() }}</p> }
+    <section class="conta-card" aria-labelledby="dados-titulo">
+      <h2 id="dados-titulo">Dados pessoais</h2>
+      <form (ngSubmit)="salvarDados()" #dadosForm="ngForm">
+        <div class="conta-grade">
+          <label>Nome <input name="nome" [(ngModel)]="nome" autocomplete="name" maxlength="120" required></label>
+          <label>Telefone com DDD <input name="telefone" [(ngModel)]="telefone" type="tel" autocomplete="tel" maxlength="20" required></label>
+        </div>
+        <button type="submit" [disabled]="!!acao() || !dadosForm.valid">{{ acao() === 'perfil' ? 'Salvando…' : 'Salvar dados pessoais' }}</button>
+      </form>
+    </section>
+
+    <section class="conta-card" aria-labelledby="email-titulo">
+      <h2 id="email-titulo">Alterar e-mail</h2>
+      <p>E-mail atual: <strong>{{ perfil.email }}</strong>. A troca precisa ser confirmada no novo endereço.</p>
+      <form (ngSubmit)="trocarEmail()" #emailForm="ngForm">
+        <div class="conta-grade">
+          <label>Novo e-mail <input name="novoEmail" [(ngModel)]="novoEmail" type="email" autocomplete="email" spellcheck="false" maxlength="180" email required></label>
+          <label>Senha atual <input name="senhaEmail" [(ngModel)]="senhaEmail" type="password" autocomplete="current-password" maxlength="128" required></label>
+        </div>
+        <button type="submit" [disabled]="!!acao() || !emailForm.valid">{{ acao() === 'email' ? 'Enviando…' : 'Enviar link de confirmação' }}</button>
+      </form>
+    </section>
+
+    <section class="conta-card" aria-labelledby="senha-titulo">
+      <h2 id="senha-titulo">Alterar senha</h2>
+      <p>Use pelo menos 12 caracteres. A troca encerra suas sessões atuais.</p>
+      <form (ngSubmit)="trocarSenha()" #senhaForm="ngForm">
+        <label>Senha atual <input name="senhaAtual" [(ngModel)]="senhaAtual" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <div class="conta-grade">
+          <label>Nova senha <input name="novaSenha" [(ngModel)]="novaSenha" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+          <label>Confirme a nova senha <input name="confirmarSenha" [(ngModel)]="confirmarSenha" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+        </div>
+        <button type="submit" [disabled]="!!acao() || !senhaForm.valid">{{ acao() === 'senha' ? 'Alterando…' : 'Alterar senha' }}</button>
+      </form>
+    </section>
+  }
+</main>

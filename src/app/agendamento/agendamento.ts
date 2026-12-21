@@ -1,7 +1,7 @@
 import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../login/auth.service';
 import { ModalDirective } from '../core/modal.directive';
 import { hojeNaBarbearia, rotuloDataCivil } from '../core/data-civil';
@@ -13,7 +13,7 @@ import { AgendamentoResponse, ServicoResponse } from '../core/api.models';
 @Component({
   selector: 'app-agendamento',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModalDirective],
+  imports: [CommonModule, FormsModule, RouterLink, ModalDirective],
   templateUrl: './agendamento.html',
   styleUrl: './agendamento.css'
 })
@@ -24,7 +24,6 @@ export class AgendamentoComponent implements OnInit {
   carregando = false;
   carregandoHorarios = false;
   erro = '';
-  editandoPerfil = false;
 
   servicos: ServicoResponse[] = [];
   profissionais: Profissional[] = [];
@@ -205,25 +204,6 @@ export class AgendamentoComponent implements OnInit {
 
   selecionarHorario(horario: string) {
     this.horarioSelecionado = horario;
-  }
-
-  salvarPerfil() {
-    this.erro = '';
-    this.carregando = true;
-    this.authService.atualizarPerfil(this.clienteNome.trim(), this.clienteTelefone).subscribe({
-      next: (perfil) => {
-        this.clienteNome = perfil.nome;
-        this.clienteTelefone = perfil.telefone;
-        this.editandoPerfil = false;
-        this.carregando = false;
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.carregando = false;
-        this.erro = this.msg(err, 'Não foi possível atualizar o perfil.');
-        this.cdr.detectChanges();
-      }
-    });
   }
 
   salvarAgendamento() {

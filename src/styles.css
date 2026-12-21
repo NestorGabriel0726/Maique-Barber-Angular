@@ -252,3 +252,10 @@ html { scrollbar-color: #6e9bd5 #071b39; }
     overscroll-behavior: none;
   }
 }
+
+/* Navegação compartilhada entre os painéis do cliente e do barbeiro. */
+.mb-painel-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: 1rem; }
+.mb-painel-nav :is(a, span) { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .75rem; border: 1px solid var(--mb-line); border-radius: 6px; font-weight: 700; }
+.mb-painel-nav a { color: var(--mb-link); background: var(--mb-surface); text-decoration: none; }
+.mb-painel-nav a:hover { text-decoration: underline; }
+.mb-painel-nav [aria-current] { color: var(--mb-action-ink); background: var(--mb-action); border-color: var(--mb-action); }

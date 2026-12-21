@@ -1,0 +1,32 @@
+:host { display: block; min-height: 100dvh; background: var(--mb-bg); color: var(--mb-ink); font-family: var(--mb-sans); }
+.conta-cabecalho, .conta-main { width: min(100% - 2rem, 58rem); margin-inline: auto; }
+.conta-cabecalho { padding-block: 1.1rem; border-bottom: 1px solid var(--mb-line); }
+.conta-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.conta-nav a, .conta-nav span { display: inline-flex; min-height: 44px; align-items: center; padding-inline: .6rem; }
+.conta-nav a { text-decoration: none; }
+.conta-nav [aria-current] { color: var(--mb-action-ink); background: var(--mb-action); border-radius: 6px; font-weight: 700; }
+.conta-main { padding-block: clamp(1.25rem, 5vw, 2.75rem); }
+.conta-main h1 { font: 500 clamp(2.15rem, 6vw, 3rem)/1.12 var(--mb-display); margin: 0 0 .65rem; }
+.conta-main p { line-height: 1.55; margin: 0 0 1rem; color: var(--mb-muted); overflow-wrap: anywhere; }
+.conta-card { background: var(--mb-surface); border: 1px solid var(--mb-line); border-radius: 8px; padding: clamp(1rem, 4vw, 1.5rem); margin-block: 1rem; }
+.conta-card h2 { font-size: 1.15rem; margin: 0 0 1rem; }
+form { display: grid; gap: .85rem; min-inline-size: 0; }
+label { display: grid; gap: .4rem; font-size: .95rem; font-weight: 600; }
+.conta-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+input, button, .conta-acao {
+  min-height: 44px; padding: .55rem .8rem; border: 1px solid var(--mb-line);
+  border-radius: 6px; font: inherit; color: var(--mb-ink); background: var(--mb-bg);
+}
+input { min-width: 0; width: 100%; }
+button, .conta-acao { justify-self: start; border-color: var(--mb-action); color: var(--mb-action-ink); background: var(--mb-action); font-weight: 700; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .7; }
+.conta-acao { display: inline-flex; align-items: center; text-decoration: none; }
+a { color: var(--mb-link); }
+:where(input, button, a):focus-visible { outline: 2px solid var(--mb-focus); outline-offset: 2px; }
+.conta-main p[role="alert"] { margin-block: .6rem 0; color: var(--mb-danger); }
+.conta-main p[role="status"] { margin-block: .6rem 0; }
+.conta-auxiliar { max-width: 31rem; width: min(100% - 2rem, 31rem); padding-block: clamp(2rem, 9vw, 5rem); }
+.conta-auxiliar .conta-card { margin-block: 0 1rem; }
+.conta-auxiliar > a { display: inline-flex; min-height: 44px; align-items: center; }
+@media (max-width: 560px) { .conta-grade { grid-template-columns: 1fr; } }

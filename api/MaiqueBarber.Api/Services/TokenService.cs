@@ -21,7 +21,8 @@ public sealed class TokenService(IConfiguration configuration)
             new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
             new Claim(ClaimTypes.Name, usuario.Nome),
             new Claim(ClaimTypes.Email, usuario.Email),
-            new Claim(ClaimTypes.Role, usuario.Papel.ToString())
+            new Claim(ClaimTypes.Role, usuario.Papel.ToString()),
+            new Claim("ver_sessao", usuario.VersaoSessao.ToString())
         };
 
         var hours = configuration.GetValue("Jwt:ExpirationHours", 8);

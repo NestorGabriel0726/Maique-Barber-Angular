@@ -12,6 +12,10 @@
   </header>
 
   <main class="agendamento-container animated fadeIn">
+    <nav class="mb-painel-nav" aria-label="Abas do painel">
+      <span aria-current="page">Agendamentos</span>
+      <a routerLink="/minha-conta">Minha conta</a>
+    </nav>
     <div class="alerta-erro" *ngIf="erro" role="alert">{{ erro }}</div>
 
     <div class="grade-agendamento">
@@ -21,15 +25,9 @@
         <form (submit)="salvarAgendamento(); $event.preventDefault()">
           <div class="campo-grupo">
             <span class="rotulo-campo">Cliente</span>
-            <div class="perfil-linha">
-              <div class="input-desabilitado" *ngIf="!editandoPerfil">
-                <i class="fa-regular fa-user"></i>
-                <span>{{ clienteNome }}</span>
-              </div>
-              <input *ngIf="editandoPerfil" class="input-ativo" [(ngModel)]="clienteNome" name="nomePerfil" aria-label="Seu nome">
-              <button type="button" class="btn-secundario" (click)="editandoPerfil ? salvarPerfil() : editandoPerfil = true" [disabled]="carregando">
-                {{ editandoPerfil ? 'Salvar perfil' : 'Editar perfil' }}
-              </button>
+            <div class="input-desabilitado">
+              <i class="fa-regular fa-user" aria-hidden="true"></i>
+              <span>{{ clienteNome }}</span>
             </div>
           </div>
 

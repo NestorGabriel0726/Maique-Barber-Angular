@@ -1,0 +1,59 @@
+@if (podeAdministrar()) {
+  <details class="painel-equipe">
+    <summary>Equipe</summary>
+    <div class="painel-conteudo">
+      <p>Você pode liberar até dois barbeiros além de você. Pausar um perfil não cancela as reservas existentes.</p>
+      <form #formConvite="ngForm" (ngSubmit)="formConvite.valid && criar()">
+        <fieldset [disabled]="ocupado()">
+          <legend>Convidar barbeiro</legend>
+          <div class="convite-campos">
+            <label>Nome do barbeiro
+              <input name="nome" [(ngModel)]="nome" required maxlength="120">
+            </label>
+            <label>E-mail
+              <input name="email" [(ngModel)]="email" type="email" email required maxlength="180">
+            </label>
+          </div>
+          <button type="submit" class="salvar" [disabled]="formConvite.invalid || !nome.trim() || !email.trim()">
+            Gerar link de convite
+          </button>
+        </fieldset>
+      </form>
+
+      @if (link()) {
+        <div class="convite-link">
+          <p role="status">Envie este link em particular ao barbeiro. É de uso único e expira em {{ expiraEm() | date:'dd/MM HH:mm' }}.</p>
+          <div class="convite-link-acoes">
+            <label>Link de ativação
+              <input readonly [value]="link()" (focus)="$any($event.target).select()">
+            </label>
+            <button type="button" (click)="copiar()">Copiar link</button>
+          </div>
+        </div>
+      }
+
+      @if (mensagem()) {
+        <p role="status">{{ mensagem() }}</p>
+      }
+
+      <ul class="lista-equipe" aria-label="Barbeiros da equipe">
+        @for (membro of membros(); track membro.id) {
+          <li class="membro">
+            <div>
+              <strong>{{ membro.nome }}</strong>
+              <span>{{ membro.convitePendente ? 'Aguardando ativação' : membro.ativo ? 'Recebendo agendamentos' : 'Pausado para novas reservas' }}</span>
+            </div>
+            <button type="button" [disabled]="ocupado()"
+              (click)="membro.convitePendente ? renovar(membro.id) : mudar(membro)">
+              {{ membro.convitePendente ? 'Gerar novo link' : membro.ativo ? 'Pausar reservas' : 'Liberar reservas' }}
+            </button>
+          </li>
+        } @empty {
+          <li>Nenhum barbeiro convidado.</li>
+        }
+      </ul>
+    </div>
+  </details>
+} @else if (mensagem()) {
+  <p class="equipe-erro" role="alert">{{ mensagem() }}</p>
+}

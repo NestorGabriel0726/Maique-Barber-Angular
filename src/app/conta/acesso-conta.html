@@ -1,0 +1,31 @@
+<main class="conta-main conta-auxiliar">
+  <section class="conta-card" aria-labelledby="conta-titulo">
+    <h1 id="conta-titulo">{{ titulo }}</h1>
+    @if (mensagem()) {
+      <p role="status">{{ mensagem() }}</p>
+    } @else if (acao === 'recuperar') {
+      <p>Informe o e-mail usado na sua conta.</p>
+      <form #emailForm="ngForm" (ngSubmit)="enviar()">
+        <label>E-mail <input type="email" email autocomplete="email" spellcheck="false" name="email" [(ngModel)]="email" maxlength="180" required></label>
+        <button type="submit" [disabled]="enviando() || !emailForm.valid">{{ enviando() ? 'Enviando…' : 'Enviar link de recuperação' }}</button>
+      </form>
+    } @else if (!temCodigo()) {
+      <p role="status">Abra o link completo que chegou ao seu e-mail.</p>
+      @if (acao === 'redefinir') { <a routerLink="/recuperar-senha">Pedir novo link</a> }
+    } @else if (acao === 'redefinir') {
+      <p>Escolha uma senha com pelo menos 12 caracteres.</p>
+      <form #senhaForm="ngForm" (ngSubmit)="enviar()">
+        <label>Nova senha <input type="password" autocomplete="new-password" name="novaSenha" [(ngModel)]="novaSenha" minlength="12" maxlength="128" required></label>
+        <label>Confirme a nova senha <input type="password" autocomplete="new-password" name="confirmarSenha" [(ngModel)]="confirmarSenha" minlength="12" maxlength="128" required></label>
+        <button type="submit" [disabled]="enviando() || !senhaForm.valid">{{ enviando() ? 'Redefinindo…' : 'Redefinir senha' }}</button>
+      </form>
+    } @else {
+      <p>Confirme a troca para fazer login pelo novo endereço.</p>
+      <form (ngSubmit)="enviar()">
+        <button type="submit" [disabled]="enviando()">{{ enviando() ? 'Confirmando…' : 'Confirmar novo e-mail' }}</button>
+      </form>
+    }
+    @if (erro()) { <p role="alert">{{ erro() }}</p> }
+  </section>
+  <a routerLink="/login">Voltar ao login</a>
+</main>

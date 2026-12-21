@@ -34,8 +34,9 @@ export class App {
   private readonly url = signal('');
 
   readonly isRotaAuxiliar = computed(() => {
-    const value = this.url();
-    return value.includes('/login') || value.includes('/agendamento') || value.includes('/dashboard');
+    const rota = this.url().split(/[?#]/, 1)[0].replace(/\/$/, '');
+    return ['/login', '/agendamento', '/dashboard', '/minha-conta', '/recuperar-senha',
+      '/redefinir-senha', '/confirmar-email', '/ativar-convite'].includes(rota);
   });
 
   constructor(

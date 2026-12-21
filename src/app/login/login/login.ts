@@ -1,7 +1,7 @@
 import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef, ElementRef, inject } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ModalDirective } from '../../core/modal.directive';
 import { AuthService } from '../auth.service';
 
@@ -11,12 +11,13 @@ type TipoModal = 'lgpd' | 'termos' | null;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModalDirective],
+  imports: [CommonModule, FormsModule, RouterLink, ModalDirective],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
 export class Login implements OnInit {
   private readonly host = inject(ElementRef<HTMLElement>).nativeElement;
+  private readonly rota = inject(ActivatedRoute);
   estadoTela: TelaAtiva = 'login';
   modalAtivo: TipoModal = null;
   isLightMode = false;
@@ -43,6 +44,9 @@ export class Login implements OnInit {
 
   ngOnInit() {
     this.verificarTemaAtual();
+    if (this.rota.snapshot.queryParamMap.has('sessaoExpirada')) {
+      this.erroGeral = 'Sua sessão expirou. Entre novamente.';
+    }
     if (this.authService.isLogado()) {
       this.redirecionarPosLogin();
     }

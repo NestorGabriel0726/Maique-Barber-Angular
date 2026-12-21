@@ -187,6 +187,16 @@ namespace MaiqueBarber.Api.Data.Migrations
                     b.Property<bool>("AceitaReservas")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTimeOffset?>("ConfirmacaoEmailExpiraEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ConfirmacaoEmailHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset?>("ConfirmacaoEmailSolicitadaEm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset?>("ConviteExpiraEm")
                         .HasColumnType("timestamp with time zone");
 
@@ -199,6 +209,10 @@ namespace MaiqueBarber.Api.Data.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<string>("EmailPendente")
                         .HasMaxLength(180)
                         .HasColumnType("character varying(180)");
 
@@ -215,6 +229,16 @@ namespace MaiqueBarber.Api.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateTimeOffset?>("RecuperacaoExpiraEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RecuperacaoHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset?>("RecuperacaoSolicitadaEm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("SenhaHash")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -225,12 +249,27 @@ namespace MaiqueBarber.Api.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<Guid>("VersaoSessao")
+                        .HasColumnType("uuid");
+
+                    b.Property<uint>("Xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ConfirmacaoEmailHash")
+                        .IsUnique();
 
                     b.HasIndex("ConviteHash")
                         .IsUnique();
 
                     b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("RecuperacaoHash")
                         .IsUnique();
 
                     b.ToTable("usuarios", (string)null);

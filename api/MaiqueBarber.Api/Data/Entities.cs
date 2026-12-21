@@ -23,6 +23,15 @@ public sealed class Usuario
     public PapelUsuario Papel { get; set; } = PapelUsuario.Cliente;
     public bool MembroEquipe { get; set; }
     public bool AceitaReservas { get; set; }
+    public Guid VersaoSessao { get; set; }
+    public uint Xmin { get; set; }
+    public string? RecuperacaoHash { get; set; }
+    public DateTimeOffset? RecuperacaoExpiraEm { get; set; }
+    public DateTimeOffset? RecuperacaoSolicitadaEm { get; set; }
+    public string? ConfirmacaoEmailHash { get; set; }
+    public DateTimeOffset? ConfirmacaoEmailExpiraEm { get; set; }
+    public DateTimeOffset? ConfirmacaoEmailSolicitadaEm { get; set; }
+    public string? EmailPendente { get; set; }
     public string? ConviteHash { get; set; }
     public DateTimeOffset? ConviteExpiraEm { get; set; }
     public DateTimeOffset CriadoEm { get; set; }

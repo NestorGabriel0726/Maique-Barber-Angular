@@ -38,5 +38,14 @@ public sealed class UsuarioRepository(BarberDbContext db)
     public Task<Usuario?> CarregarPorConvite(string hash) =>
         db.Usuarios.SingleOrDefaultAsync(u => u.Papel == PapelUsuario.Barbeiro && u.MembroEquipe && u.ConviteHash == hash);
 
+    public Task<Usuario?> CarregarPorRecuperacao(string hash) =>
+        db.Usuarios.SingleOrDefaultAsync(u => u.RecuperacaoHash == hash);
+
+    public Task<Usuario?> CarregarPorConfirmacaoEmail(string hash) =>
+        db.Usuarios.SingleOrDefaultAsync(u => u.ConfirmacaoEmailHash == hash);
+
+    public Task<bool> SessaoValida(Guid id, Guid versao) =>
+        db.Usuarios.AnyAsync(u => u.Id == id && u.VersaoSessao == versao && u.SenhaHash != "");
+
     public Task Salvar() => db.SaveChangesAsync();
 }
