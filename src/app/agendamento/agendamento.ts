@@ -6,6 +6,8 @@ import { AuthService } from '../login/auth.service';
 import { ModalDirective } from '../core/modal.directive';
 import { hojeNaBarbearia, rotuloDataCivil } from '../core/data-civil';
 import { AgendaService } from '../core/agenda.service';
+import { Subscription } from 'rxjs';
+import { EquipeApi, Profissional } from '../core/equipe.api';
 import { AgendamentoResponse, ServicoResponse } from '../core/api.models';
 
 @Component({
@@ -25,6 +27,9 @@ export class AgendamentoComponent implements OnInit {
   editandoPerfil = false;
 
   servicos: ServicoResponse[] = [];
+  profissionais: Profissional[] = [];
+  profissionalId = '';
+  private consultaHorarios?: Subscription;
   clienteNome = '';
   clienteTelefone = '';
   clienteObservacao = '';
@@ -47,7 +52,8 @@ export class AgendamentoComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private router: Router,
     private authService: AuthService,
-    private agendaService: AgendaService
+    private agendaService: AgendaService,
+    private equipe: EquipeApi
   ) {}
 
   ngOnInit() {
@@ -61,6 +67,10 @@ export class AgendamentoComponent implements OnInit {
     this.clienteTelefone = usuario.telefone || '';
     this.gerarCalendario();
     this.carregarServicos();
+    this.equipe.profissionais().subscribe({
+      next: lista => { this.profissionais = lista; this.profissionalId = lista[0]?.id ?? ''; this.carregarHorarios(); this.cdr.detectChanges(); },
+      error: () => { this.erro = 'Não foi possível carregar os barbeiros.'; this.cdr.detectChanges(); }
+    });
     this.carregarHistorico();
   }
 
@@ -163,13 +173,22 @@ export class AgendamentoComponent implements OnInit {
     if (this.dataSelecionada) this.carregarHorarios();
   }
 
+  trocarProfissional(evento: Event) {
+    this.profissionalId = (evento.target as HTMLSelectElement).value;
+    this.horarioSelecionado = '';
+    this.carregarHorarios();
+  }
+
   carregarHorarios() {
-    if (!this.servicoSelecionado || !this.dataSelecionada) {
+    this.consultaHorarios?.unsubscribe();
+    this.horariosDisponiveis = [];
+    this.carregandoHorarios = false;
+    if (!this.profissionalId || !this.servicoSelecionado || !this.dataSelecionada) {
       this.horariosDisponiveis = [];
       return;
     }
     this.carregandoHorarios = true;
-    this.agendaService.disponibilidade(this.dataSelecionada, this.servicoSelecionado.id).subscribe({
+    this.consultaHorarios = this.agendaService.disponibilidade(this.dataSelecionada, this.servicoSelecionado.id, this.profissionalId).subscribe({
       next: (res) => {
         this.horariosDisponiveis = res.horarios;
         this.carregandoHorarios = false;
@@ -209,8 +228,8 @@ export class AgendamentoComponent implements OnInit {
 
   salvarAgendamento() {
     this.erro = '';
-    if (!this.servicoSelecionado || !this.dataSelecionada || !this.horarioSelecionado) {
-      this.erro = 'Escolha serviço, dia e horário.';
+    if (!this.profissionalId || !this.servicoSelecionado || !this.dataSelecionada || !this.horarioSelecionado) {
+      this.erro = 'Escolha barbeiro, serviço, dia e horário.';
       return;
     }
     if (this.clienteTelefone.replace(/\D/g, '').length < 10) {
@@ -220,6 +239,7 @@ export class AgendamentoComponent implements OnInit {
 
     this.carregando = true;
     this.agendaService.criarAgendamento({
+      barbeiroId: this.profissionalId,
       servicoId: this.servicoSelecionado.id,
       data: this.dataSelecionada,
       horario: this.horarioSelecionado,

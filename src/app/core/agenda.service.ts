@@ -12,9 +12,9 @@ export class AgendaService {
     return this.http.get<ServicoResponse[]>(`${environment.apiUrl}/api/servicos`);
   }
 
-  disponibilidade(data: string, servicoId: string): Observable<DisponibilidadeResponse> {
+  disponibilidade(data: string, servicoId: string, barbeiroId?: string): Observable<DisponibilidadeResponse> {
     return this.http.get<DisponibilidadeResponse>(`${environment.apiUrl}/api/disponibilidade`, {
-      params: { data, servicoId }
+      params: { data, servicoId, ...(barbeiroId ? { barbeiroId } : {}) }
     });
   }
 
@@ -24,6 +24,7 @@ export class AgendaService {
 
   criarAgendamento(payload: {
     servicoId: string;
+    barbeiroId?: string;
     data: string;
     horario: string;
     telefoneContato: string;

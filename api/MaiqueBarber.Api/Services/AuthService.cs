@@ -34,7 +34,7 @@ public sealed class AuthService(UsuarioRepository usuarios, TokenService tokens,
     {
         var email = NormalizarEmail(request.Email);
         var usuario = await usuarios.CarregarPorEmail(email);
-        if (usuario is null)
+        if (usuario is null || (usuario.MembroEquipe && usuario.SenhaHash.Length == 0))
             throw new ApiException(StatusCodes.Status401Unauthorized, "E-mail ou senha inválidos.");
 
         var check = Hasher.VerifyHashedPassword(usuario, usuario.SenhaHash, request.Senha);

@@ -36,6 +36,7 @@ export interface AgendamentoResponse {
   observacao?: string | null;
   clienteNome: string;
   clienteId: string;
+  barbeiroNome?: string | null;
 }
 
 export interface DisponibilidadeResponse {

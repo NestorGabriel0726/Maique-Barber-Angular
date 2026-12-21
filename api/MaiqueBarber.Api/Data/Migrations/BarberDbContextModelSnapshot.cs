@@ -31,6 +31,9 @@ namespace MaiqueBarber.Api.Data.Migrations
                     b.Property<DateTimeOffset>("AtualizadoEm")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("BarbeiroId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("ClienteId")
                         .HasColumnType("uuid");
 
@@ -80,6 +83,8 @@ namespace MaiqueBarber.Api.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BarbeiroId");
+
                     b.HasIndex("ClienteId");
 
                     b.HasIndex("ServicoId");
@@ -95,6 +100,9 @@ namespace MaiqueBarber.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("BarbeiroId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset>("FimUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -106,6 +114,8 @@ namespace MaiqueBarber.Api.Data.Migrations
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BarbeiroId");
 
                     b.ToTable("bloqueios", (string)null);
                 });
@@ -119,6 +129,9 @@ namespace MaiqueBarber.Api.Data.Migrations
                     b.Property<bool>("Ativo")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("BarbeiroId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("DiaSemana")
                         .HasColumnType("integer");
 
@@ -129,6 +142,8 @@ namespace MaiqueBarber.Api.Data.Migrations
                         .HasColumnType("time without time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BarbeiroId");
 
                     b.ToTable("expedientes", (string)null);
                 });
@@ -169,6 +184,16 @@ namespace MaiqueBarber.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("AceitaReservas")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("ConviteExpiraEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ConviteHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<DateTimeOffset>("CriadoEm")
                         .HasColumnType("timestamp with time zone");
 
@@ -176,6 +201,9 @@ namespace MaiqueBarber.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(180)
                         .HasColumnType("character varying(180)");
+
+                    b.Property<bool>("MembroEquipe")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Nome")
                         .IsRequired()
@@ -199,6 +227,9 @@ namespace MaiqueBarber.Api.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ConviteHash")
+                        .IsUnique();
+
                     b.HasIndex("Email")
                         .IsUnique();
 
@@ -207,6 +238,11 @@ namespace MaiqueBarber.Api.Data.Migrations
 
             modelBuilder.Entity("MaiqueBarber.Api.Data.Agendamento", b =>
                 {
+                    b.HasOne("MaiqueBarber.Api.Data.Usuario", "Barbeiro")
+                        .WithMany()
+                        .HasForeignKey("BarbeiroId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("MaiqueBarber.Api.Data.Usuario", "Cliente")
                         .WithMany("Agendamentos")
                         .HasForeignKey("ClienteId")
@@ -219,9 +255,27 @@ namespace MaiqueBarber.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Barbeiro");
+
                     b.Navigation("Cliente");
 
                     b.Navigation("Servico");
+                });
+
+            modelBuilder.Entity("MaiqueBarber.Api.Data.Bloqueio", b =>
+                {
+                    b.HasOne("MaiqueBarber.Api.Data.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("BarbeiroId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("MaiqueBarber.Api.Data.Expediente", b =>
+                {
+                    b.HasOne("MaiqueBarber.Api.Data.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("BarbeiroId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("MaiqueBarber.Api.Data.Usuario", b =>

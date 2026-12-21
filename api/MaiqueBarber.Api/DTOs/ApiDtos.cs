@@ -46,6 +46,7 @@ public sealed class AtualizarPerfilRequest
 
 public sealed class CriarAgendamentoRequest
 {
+    public Guid? BarbeiroId { get; init; }
     [Required]
     public Guid ServicoId { get; init; }
 
@@ -107,4 +108,5 @@ public sealed record AgendamentoResponse(
     string TelefoneContato,
     string? Observacao,
     string ClienteNome,
-    Guid ClienteId);
+    Guid ClienteId,
+    string? BarbeiroNome = null);

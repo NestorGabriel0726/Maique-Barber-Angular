@@ -4,7 +4,7 @@ using MaiqueBarber.Api.DTOs;
 
 namespace MaiqueBarber.Api.Services;
 
-public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepository usuarios, ServicoRepository servicos, TimeProvider clock)
+public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepository usuarios, ServicoRepository servicos, TimeProvider clock, EquipeService equipe)
 {
     private static readonly TimeSpan AntecedenciaCancelamentoCliente = TimeSpan.FromHours(2);
 
@@ -29,18 +29,20 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
         {
             await agenda.ExecutarEmTransacao(async () =>
             {
+                var (barbeiroId, _) = await equipe.ResolverAgendaPublica(request.BarbeiroId);
+
                 // A mesma versão do serviço define duração, conflito e valores gravados.
                 var servico = await servicos.BuscarAtivo(request.ServicoId)
                     ?? throw new ApiException(StatusCodes.Status404NotFound, "Serviço não encontrado.");
                 var fimUtc = inicioUtc.AddMinutes(servico.DuracaoMinutos);
 
-                if (!await CabeNoExpediente(data, horario, servico.DuracaoMinutos))
+                if (!await CabeNoExpediente(data, horario, servico.DuracaoMinutos, barbeiroId))
                     throw new ApiException(StatusCodes.Status400BadRequest, "Horário fora do expediente ou da duração do serviço.");
 
-                if (await agenda.ExisteSobreposicao(inicioUtc, fimUtc))
+                if (await agenda.ExisteSobreposicao(inicioUtc, fimUtc, barbeiroId))
                     throw new ApiException(StatusCodes.Status409Conflict, "Horário indisponível para a duração deste serviço.");
 
-                if (await agenda.ExisteBloqueio(inicioUtc, fimUtc))
+                if (await agenda.ExisteBloqueio(inicioUtc, fimUtc, barbeiroId))
                     throw new ApiException(StatusCodes.Status409Conflict, "Horário bloqueado na agenda.");
 
                 var agora = clock.GetUtcNow();
@@ -48,6 +50,7 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
                 {
                     Id = id,
                     ClienteId = clienteId,
+                    BarbeiroId = barbeiroId,
                     ServicoId = servico.Id,
                     ServicoNomeReservado = servico.Nome,
                     PrecoReservado = servico.Preco,
@@ -75,12 +78,13 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
 
     public async Task CancelarAgendamento(Guid usuarioId, PapelUsuario papel, Guid agendamentoId)
     {
+        var chaveAgenda = papel == PapelUsuario.Barbeiro ? await equipe.AgendaDoBarbeiro(usuarioId) : null;
         try
         {
             await agenda.ExecutarEmTransacao(async () =>
             {
                 var ag = await agenda.CarregarParaAtualizar(agendamentoId, "cancelar");
-                if (ag is null || !TemAcesso(ag, usuarioId, papel))
+                if (ag is null || !TemAcesso(ag, usuarioId, papel, chaveAgenda))
                     throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
 
                 if (ag.Status == StatusAgendamento.Cancelado)
@@ -111,7 +115,7 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
         catch (ConflitoPersistenciaException)
         {
             var atual = await agenda.Buscar(agendamentoId);
-            if (atual is null || !TemAcesso(atual, usuarioId, papel))
+            if (atual is null || !TemAcesso(atual, usuarioId, papel, chaveAgenda))
                 throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
             if (atual.Status == StatusAgendamento.Cancelado)
                 return;
@@ -132,7 +136,7 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
         var inicio = TimeZoneHelper.LocalDateTimeToUtc(data, TimeOnly.MinValue);
         var fim = TimeZoneHelper.LocalDateTimeToUtc(data.AddDays(1), TimeOnly.MinValue);
 
-        return (await agenda.ListarDoDia(inicio, fim)).Select(MontarResposta).ToList();
+        return (await agenda.ListarDoDia(inicio, fim, await equipe.AgendaDoBarbeiro(barbeiroId))).Select(MontarResposta).ToList();
     }
 
     public async Task AtualizarStatusBarbeiro(Guid barbeiroId, Guid agendamentoId, AtualizarStatusRequest request)
@@ -142,6 +146,7 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
         if (barbeiro.Papel != PapelUsuario.Barbeiro)
             throw new ApiException(StatusCodes.Status403Forbidden, "Apenas o barbeiro pode alterar o status.");
 
+        var chaveAgenda = await equipe.AgendaDoBarbeiro(barbeiroId);
         var novo = request.Status == "Concluido" ? StatusAgendamento.Concluido : StatusAgendamento.Cancelado;
 
         try
@@ -150,6 +155,9 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
             {
                 var ag = await agenda.CarregarParaAtualizar(agendamentoId, "concluir")
                     ?? throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
+
+                if (ag.BarbeiroId != chaveAgenda)
+                    throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
 
                 if (ag.Status == StatusAgendamento.Concluido)
                     throw new ApiException(StatusCodes.Status409Conflict, "Atendimento concluído não pode ser alterado.");
@@ -174,6 +182,8 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
         {
             var atual = await agenda.Buscar(agendamentoId)
                 ?? throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
+            if (atual.BarbeiroId != chaveAgenda)
+                throw new ApiException(StatusCodes.Status404NotFound, "Agendamento não encontrado.");
             if (atual.Status == StatusAgendamento.Concluido && novo == StatusAgendamento.Concluido)
                 throw new ApiException(StatusCodes.Status409Conflict, "Atendimento concluído não pode ser alterado.");
             if (atual.Status == StatusAgendamento.Cancelado && novo == StatusAgendamento.Concluido)
@@ -182,10 +192,10 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
         }
     }
 
-    private async Task<bool> CabeNoExpediente(DateOnly data, TimeOnly inicioLocal, int duracaoMin)
+    private async Task<bool> CabeNoExpediente(DateOnly data, TimeOnly inicioLocal, int duracaoMin, Guid? barbeiroId)
     {
         var dia = (int)data.DayOfWeek;
-        var janelas = await agenda.ListarExpediente(dia);
+        var janelas = await agenda.ListarExpediente(dia, barbeiroId);
 
         var inicioUtc = TimeZoneHelper.LocalDateTimeToUtc(data, inicioLocal);
         var fimUtc = inicioUtc.AddMinutes(duracaoMin);
@@ -197,8 +207,8 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
         return janelas.Any(j => inicioLocal >= j.InicioLocal && fimLocal <= j.FimLocal);
     }
 
-    private static bool TemAcesso(Agendamento ag, Guid usuarioId, PapelUsuario papel) =>
-        papel == PapelUsuario.Barbeiro || ag.ClienteId == usuarioId;
+    private static bool TemAcesso(Agendamento ag, Guid usuarioId, PapelUsuario papel, Guid? agendaId) =>
+        papel == PapelUsuario.Barbeiro ? ag.BarbeiroId == agendaId : ag.ClienteId == usuarioId;
 
     private static AgendamentoResponse MontarResposta(Agendamento ag)
     {
@@ -214,7 +224,8 @@ public sealed class AgendamentoService(AgendaRepository agenda, UsuarioRepositor
             ag.TelefoneContato,
             ag.Observacao,
             ag.Cliente.Nome,
-            ag.ClienteId);
+            ag.ClienteId,
+            ag.Barbeiro?.Nome);
     }
 
     private static string StatusLabel(StatusAgendamento s) => s switch

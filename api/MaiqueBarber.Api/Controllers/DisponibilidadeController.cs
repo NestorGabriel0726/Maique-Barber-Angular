@@ -14,6 +14,6 @@ public sealed class DisponibilidadeController(DisponibilidadeService service) : 
     [ProducesResponseType(typeof(DisponibilidadeResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<DisponibilidadeResponse>> Obter(
         [FromQuery] string data,
-        [FromQuery] Guid servicoId) =>
-        Ok(await service.Disponibilidade(data, servicoId));
+        [FromQuery] Guid servicoId, [FromQuery] Guid? barbeiroId) =>
+        Ok(await service.Disponibilidade(data, servicoId, barbeiroId));
 }

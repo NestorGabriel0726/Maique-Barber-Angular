@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using MaiqueBarber.Api.Data;
 using MaiqueBarber.Api.DTOs;
 using MaiqueBarber.Api.Services;
@@ -9,7 +10,7 @@ namespace MaiqueBarber.Api.Controllers;
 [ApiController]
 [Authorize(Roles = nameof(PapelUsuario.Barbeiro))]
 [Route("api/barbeiro/servicos")]
-public sealed class ServicosBarbeiroController(CatalogoService service) : ControllerBase
+public sealed class ServicosBarbeiroController(CatalogoService service, EquipeService equipe) : ControllerBase
 {
     [HttpPut("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -19,6 +20,7 @@ public sealed class ServicosBarbeiroController(CatalogoService service) : Contro
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Atualizar(Guid id, AtualizarServicoRequest request)
     {
+        if (!await equipe.EhTitular(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!))) return Forbid();
         await service.AtualizarServico(id, request);
         return NoContent();
     }

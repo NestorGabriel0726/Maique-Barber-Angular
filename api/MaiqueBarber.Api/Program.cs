@@ -58,6 +58,7 @@ builder.Services.AddScoped<CatalogoService>();
 builder.Services.AddScoped<HorariosService>();
 builder.Services.AddScoped<DisponibilidadeService>();
 builder.Services.AddScoped<AgendamentoService>();
+builder.Services.AddScoped<EquipeService>();
 builder.Services.AddSingleton<TokenService>();
 
 var corsOrigins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>()

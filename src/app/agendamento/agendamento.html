@@ -58,6 +58,14 @@
           </div>
 
           <div class="campo-grupo">
+            <label for="profissional">Barbeiro</label>
+            <select id="profissional" name="profissional" [value]="profissionalId"
+              [disabled]="carregando" (change)="trocarProfissional($event)" required>
+              <option value="" disabled>Selecione um barbeiro</option>
+              <option *ngFor="let p of profissionais" [value]="p.id">{{ p.nome }}</option>
+            </select>
+          </div>
+          <div class="campo-grupo">
             <label for="servico">Serviço</label>
             <select id="servico" name="servico" (change)="aoSelecionarServicoId($event)" [value]="servicoSelecionado?.id || ''" required>
               <option value="" disabled selected>Selecione um serviço…</option>
@@ -125,7 +133,7 @@
           <button
             type="submit"
             class="btn-confirmar-agendar"
-            [disabled]="carregando || !servicoSelecionado || !dataSelecionada || !horarioSelecionado">
+            [disabled]="carregando || !profissionalId || !servicoSelecionado || !dataSelecionada || !horarioSelecionado">
             {{ carregando ? 'Reservando…' : 'Confirmar reserva' }}
           </button>
         </form>
@@ -139,6 +147,7 @@
             <div class="status-badge" [attr.data-status]="ag.status">{{ ag.status }}</div>
             <div class="detalhes-historico">
               <h3>{{ ag.servicoNome }}</h3>
+              <span *ngIf="ag.barbeiroNome">Com {{ ag.barbeiroNome }}</span>
               <p><i class="fa-regular fa-calendar"></i> {{ ag.data | date:'dd/MM/yyyy' }} às {{ ag.horario }}</p>
               <p><i class="fa-regular fa-clock"></i> {{ ag.duracaoMinutos }} min · {{ ag.preco | currency:'BRL':'symbol':'1.2-2' }}</p>
               <p *ngIf="ag.observacao"><i class="fa-regular fa-comment-dots"></i> {{ ag.observacao }}</p>
@@ -167,6 +176,7 @@
         <p>Olá <strong>{{ ultimoAgendamentoCriado?.clienteNome }}</strong>, sua vaga foi registrada.</p>
         <div class="resumo-dados">
           <p><strong>Serviço:</strong> {{ ultimoAgendamentoCriado?.servicoNome }}</p>
+          <p *ngIf="ultimoAgendamentoCriado?.barbeiroNome"><strong>Barbeiro:</strong> {{ ultimoAgendamentoCriado?.barbeiroNome }}</p>
           <p><strong>Data:</strong> {{ ultimoAgendamentoCriado?.data | date:'dd/MM/yyyy' }} às {{ ultimoAgendamentoCriado?.horario }}</p>
           <p><strong>Duração:</strong> {{ ultimoAgendamentoCriado?.duracaoMinutos }} min</p>
           <p><strong>Valor:</strong> {{ ultimoAgendamentoCriado?.preco | currency:'BRL':'symbol':'1.2-2' }}</p>

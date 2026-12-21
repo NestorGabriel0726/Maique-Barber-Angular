@@ -127,7 +127,8 @@
         <p>Nenhum cliente agendado para esta data.</p>
       </div>
     </section>
-    <app-servicos-painel></app-servicos-painel>
+    <app-equipe-painel (titular)="podeAdministrar = $event"></app-equipe-painel>
+    <app-servicos-painel *ngIf="podeAdministrar"></app-servicos-painel>
     <app-horarios-painel></app-horarios-painel>
   </main>
   <dialog #cancelamentoDialog class="mb-modal" mbModal *ngIf="cancelamentoPendente as reserva"

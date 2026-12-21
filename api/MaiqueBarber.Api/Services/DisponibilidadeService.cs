@@ -3,11 +3,11 @@ using MaiqueBarber.Api.DTOs;
 
 namespace MaiqueBarber.Api.Services;
 
-public sealed class DisponibilidadeService(AgendaRepository agenda, ServicoRepository servicos, TimeProvider clock)
+public sealed class DisponibilidadeService(AgendaRepository agenda, ServicoRepository servicos, TimeProvider clock, EquipeService equipe)
 {
     private const int GradeMinutos = 30;
 
-    public async Task<DisponibilidadeResponse> Disponibilidade(string dataIso, Guid servicoId)
+    public async Task<DisponibilidadeResponse> Disponibilidade(string dataIso, Guid servicoId, Guid? profissionalId = null)
     {
         if (!DateOnly.TryParse(dataIso, out var data))
             throw new ApiException(StatusCodes.Status400BadRequest, "Data inválida.");
@@ -15,8 +15,9 @@ public sealed class DisponibilidadeService(AgendaRepository agenda, ServicoRepos
         var servico = await servicos.BuscarAtivo(servicoId)
             ?? throw new ApiException(StatusCodes.Status404NotFound, "Serviço não encontrado.");
 
+        var (barbeiroId, _) = await equipe.ResolverAgendaPublica(profissionalId);
         var diaSemana = (int)data.DayOfWeek;
-        var janelas = await agenda.ListarExpediente(diaSemana);
+        var janelas = await agenda.ListarExpediente(diaSemana, barbeiroId);
 
         if (janelas.Count == 0)
             return new DisponibilidadeResponse(dataIso, Array.Empty<string>());
@@ -24,8 +25,8 @@ public sealed class DisponibilidadeService(AgendaRepository agenda, ServicoRepos
         var diaInicioUtc = TimeZoneHelper.LocalDateTimeToUtc(data, TimeOnly.MinValue);
         var diaFimUtc = TimeZoneHelper.LocalDateTimeToUtc(data.AddDays(1), TimeOnly.MinValue);
 
-        var ocupados = await agenda.ListarOcupados(diaInicioUtc, diaFimUtc);
-        var bloqueios = await agenda.ListarBloqueios(diaInicioUtc, diaFimUtc);
+        var ocupados = await agenda.ListarOcupados(diaInicioUtc, diaFimUtc, barbeiroId);
+        var bloqueios = await agenda.ListarBloqueios(diaInicioUtc, diaFimUtc, barbeiroId);
 
         var agoraUtc = clock.GetUtcNow();
         var livres = new List<string>();
