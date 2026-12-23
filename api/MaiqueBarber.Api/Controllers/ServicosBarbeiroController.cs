@@ -24,4 +24,27 @@ public sealed class ServicosBarbeiroController(CatalogoService service, EquipeSe
         await service.AtualizarServico(id, request);
         return NoContent();
     }
+
+    [HttpPost]
+    [ProducesResponseType<ServicoPublicoResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> Criar(CriarServicoRequest request)
+    {
+        if (!await equipe.EhTitular(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!))) return Forbid();
+        return StatusCode(StatusCodes.Status201Created, await service.CriarServico(request));
+    }
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Excluir(Guid id)
+    {
+        if (!await equipe.EhTitular(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!))) return Forbid();
+        await service.ExcluirServico(id);
+        return NoContent();
+    }
 }

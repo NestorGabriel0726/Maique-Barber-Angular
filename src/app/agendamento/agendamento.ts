@@ -36,6 +36,7 @@ export class AgendamentoComponent implements OnInit {
   dataSelecionada = '';
   horarioSelecionado = '';
   horariosDisponiveis: string[] = [];
+  horariosConsultados = false;
 
   meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
   private readonly dataInicial = hojeNaBarbearia();
@@ -180,6 +181,7 @@ export class AgendamentoComponent implements OnInit {
 
   carregarHorarios() {
     this.consultaHorarios?.unsubscribe();
+    this.horariosConsultados = false;
     this.horariosDisponiveis = [];
     this.carregandoHorarios = false;
     if (!this.profissionalId || !this.servicoSelecionado || !this.dataSelecionada) {
@@ -190,6 +192,7 @@ export class AgendamentoComponent implements OnInit {
     this.consultaHorarios = this.agendaService.disponibilidade(this.dataSelecionada, this.servicoSelecionado.id, this.profissionalId).subscribe({
       next: (res) => {
         this.horariosDisponiveis = res.horarios;
+        this.horariosConsultados = true;
         this.carregandoHorarios = false;
         this.cdr.detectChanges();
       },

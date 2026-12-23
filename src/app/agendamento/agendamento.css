@@ -604,6 +604,17 @@ select:focus {
   margin: 0.5rem 0 1rem;
 }
 
+.estado-lista.horarios-indisponiveis {
+  opacity: 1;
+  color: var(--mb-danger);
+  background: var(--mb-danger-surface);
+  border: 1px solid var(--mb-danger);
+  border-radius: 8px;
+  padding: .75rem 1rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
 textarea.input-ativo {
   min-height: 80px;
   resize: vertical;

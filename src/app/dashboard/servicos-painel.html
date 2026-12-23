@@ -7,7 +7,7 @@
     }
     @if (erro()) {
       <p class="erro-servico" role="alert">{{ erro() }}</p>
-      @if (!editando() && !carregando()) {
+      @if (!editando() && !criando() && !exclusaoPendente() && !carregando()) {
         <button type="button" (click)="carregar()">Tentar novamente</button>
       }
     }
@@ -15,6 +15,37 @@
       <p role="status">{{ aviso() }}</p>
     }
     @if (!carregando()) {
+      @if (!editando() && !criando() && !exclusaoPendente()) {
+        <button type="button" class="adicionar-servico" (click)="novo()">Adicionar serviço</button>
+      }
+      <ng-template #formulario>
+        <form [formGroup]="form" (ngSubmit)="salvar()">
+          <fieldset [disabled]="salvando()">
+            <legend>{{ criando() ? 'Adicionar serviço' : 'Editar serviço' }}</legend>
+            <label class="nome-servico">Nome
+              <input formControlName="nome" maxlength="120" required>
+            </label>
+            <label>Preço (R$)
+              <input formControlName="preco" type="number" inputmode="decimal" min="0.01" max="99999999.99" step="0.01" required>
+            </label>
+            <label>Duração (min)
+              <input formControlName="duracaoMinutos" type="number" inputmode="numeric" min="1" max="1440" step="1" required>
+            </label>
+            @if (criando()) {
+              <label class="nome-servico">Descrição (opcional)
+                <input formControlName="descricao" maxlength="240">
+              </label>
+            }
+            <div class="acoes-servico">
+              <button type="submit">{{ salvando() ? 'Salvando…' : 'Salvar' }}</button>
+              <button type="button" (click)="cancelar()">Cancelar</button>
+            </div>
+          </fieldset>
+        </form>
+      </ng-template>
+      @if (criando()) {
+        <ng-container *ngTemplateOutlet="formulario"></ng-container>
+      }
       <ul class="lista-servicos">
         @for (servico of servicos(); track servico.id) {
           <li>
@@ -23,29 +54,24 @@
                 <strong>{{ servico.nome }}</strong>
                 <span>{{ formatarPreco(servico.preco) }} · {{ servico.duracaoMinutos }} min</span>
               </div>
-              @if (!editando()) {
-                <button type="button" (click)="editar(servico)" [attr.aria-label]="'Editar ' + servico.nome">Editar</button>
+              @if (!editando() && !criando() && !exclusaoPendente()) {
+                <div class="botoes-linha">
+                  <button type="button" (click)="editar(servico)" [attr.aria-label]="'Editar ' + servico.nome">Editar</button>
+                  <button type="button" class="excluir-servico" (click)="pedirExclusao(servico)" [attr.aria-label]="'Excluir ' + servico.nome">Excluir</button>
+                </div>
               }
             </div>
             @if (editando() === servico.id) {
-              <form [formGroup]="form" (ngSubmit)="salvar()">
-                <fieldset [disabled]="salvando()">
-                  <legend>Editar serviço</legend>
-                  <label class="nome-servico">Nome
-                    <input formControlName="nome" maxlength="120" required>
-                  </label>
-                  <label>Preço (R$)
-                    <input formControlName="preco" type="number" inputmode="decimal" min="0.01" max="99999999.99" step="0.01" required>
-                  </label>
-                  <label>Duração (min)
-                    <input formControlName="duracaoMinutos" type="number" inputmode="numeric" min="1" max="1440" step="1" required>
-                  </label>
-                  <div class="acoes-servico">
-                    <button type="submit">{{ salvando() ? 'Salvando…' : 'Salvar' }}</button>
-                    <button type="button" (click)="cancelar()">Cancelar</button>
-                  </div>
-                </fieldset>
-              </form>
+              <ng-container *ngTemplateOutlet="formulario"></ng-container>
+            }
+            @if (exclusaoPendente()?.id === servico.id) {
+              <div class="confirmar-exclusao">
+                <p>Excluir este serviço do catálogo? Ele não ficará disponível para novas reservas, mas os agendamentos existentes serão preservados.</p>
+                <div class="acoes-servico">
+                  <button type="button" class="excluir-servico" (click)="confirmarExclusao()" [disabled]="salvando()">Confirmar exclusão</button>
+                  <button type="button" (click)="cancelarExclusao()" [disabled]="salvando()">Cancelar</button>
+                </div>
+              </div>
             }
           </li>
         } @empty {

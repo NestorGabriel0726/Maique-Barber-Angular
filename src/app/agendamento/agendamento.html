@@ -106,10 +106,11 @@
             </div>
           </div>
 
-          <div class="campo-grupo" *ngIf="dataSelecionada && servicoSelecionado">
+          <div class="campo-grupo" *ngIf="profissionalId && dataSelecionada && servicoSelecionado">
             <span class="rotulo-campo" id="rotulo-horarios">Horários disponíveis</span>
-            <p class="estado-lista" role="status" aria-atomic="true">
-              {{ carregandoHorarios ? 'Carregando horários…' : (horariosDisponiveis.length === 0 ? 'Nenhum horário livre neste dia para a duração do serviço.' : horariosDisponiveis.length + ' horário(s) disponível(is).') }}
+            <p class="estado-lista" role="status" aria-atomic="true"
+               [class.horarios-indisponiveis]="horariosConsultados && horariosDisponiveis.length === 0">
+              {{ carregandoHorarios ? 'Carregando horários…' : (!horariosConsultados ? '' : (horariosDisponiveis.length === 0 ? 'Atenção: não há horários disponíveis para este barbeiro neste dia. Escolha outra data ou profissional.' : horariosDisponiveis.length + ' horário(s) disponível(is).')) }}
             </p>
             <div class="grade-horarios" role="group" aria-labelledby="rotulo-horarios" *ngIf="!carregandoHorarios">
               <button

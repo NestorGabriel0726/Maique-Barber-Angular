@@ -17,4 +17,12 @@ export class CatalogoService {
   atualizar(id: string, dados: AtualizarServicoRequest) {
     return this.http.put<void>(`${environment.apiUrl}/api/barbeiro/servicos/${id}`, dados);
   }
+
+  criar(dados: AtualizarServicoRequest & { descricao?: string }) {
+    return this.http.post<ServicoPublicoResponse>(`${environment.apiUrl}/api/barbeiro/servicos`, dados);
+  }
+
+  excluir(id: string) {
+    return this.http.delete<void>(`${environment.apiUrl}/api/barbeiro/servicos/${id}`);
+  }
 }

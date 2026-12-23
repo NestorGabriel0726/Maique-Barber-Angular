@@ -15,4 +15,13 @@ public sealed class ServicoRepository(BarberDbContext db)
                 .SetProperty(s => s.Nome, nome)
                 .SetProperty(s => s.Preco, preco)
                 .SetProperty(s => s.DuracaoMinutos, duracaoMinutos)) == 1;
+    public async Task Inserir(Servico servico)
+    {
+        db.Servicos.Add(servico);
+        await db.SaveChangesAsync();
+    }
+
+    public async Task<bool> Desativar(Guid id) =>
+        await db.Servicos.Where(s => s.Id == id && s.Ativo)
+            .ExecuteUpdateAsync(prop => prop.SetProperty(s => s.Ativo, false)) == 1;
 }

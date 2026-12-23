@@ -56,3 +56,12 @@ button:not(:disabled) { cursor: pointer; }
 @media (max-width: 360px) {
   fieldset { grid-template-columns: 1fr; }
 }
+
+.adicionar-servico { margin: 0 0 12px; }
+.botoes-linha { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.excluir-servico { color: var(--cancelado); border-color: var(--cancelado); }
+.confirmar-exclusao { margin-top: 12px; }
+@media (max-width: 480px) {
+  .servico-linha { align-items: flex-start; flex-direction: column; }
+  .botoes-linha { justify-content: flex-start; }
+}

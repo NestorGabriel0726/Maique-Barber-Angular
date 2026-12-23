@@ -80,6 +80,32 @@ describe('AgendamentoComponent', () => {
     expect(component.horarioSelecionado).toBe('');
   });
 
+  it('destaca a falta de horários somente após resposta válida e distingue falha de consulta', () => {
+    fixture.changeDetectorRef.detectChanges();
+    const vazia = new Subject<DisponibilidadeResponse>();
+    const falha = new Subject<DisponibilidadeResponse>();
+    vi.spyOn(TestBed.inject(AgendaService), 'disponibilidade').mockReturnValueOnce(vazia).mockReturnValueOnce(falha);
+    component.profissionalId = 'titular';
+    component.dataSelecionada = '2027-01-01';
+    component.servicoSelecionado = { id: 'servico', nome: 'Corte', duracaoMinutos: 30, preco: 30 };
+    component.carregarHorarios();
+    fixture.changeDetectorRef.detectChanges();
+    const aviso = () => fixture.nativeElement.querySelector('.horarios-indisponiveis') as HTMLElement | null;
+    expect(aviso()).toBeNull();
+    vazia.next({ data: '2027-01-01', horarios: [] });
+    fixture.changeDetectorRef.detectChanges();
+    expect(aviso()?.textContent).toContain('não há horários disponíveis para este barbeiro');
+    expect(aviso()?.getAttribute('role')).toBe('status');
+    component.isLightMode = true;
+    fixture.changeDetectorRef.detectChanges();
+    expect(aviso()?.closest('.light-mode')).toBeTruthy();
+    component.carregarHorarios();
+    falha.error({});
+    fixture.changeDetectorRef.detectChanges();
+    expect(aviso()).toBeNull();
+    expect(fixture.nativeElement.querySelector('.alerta-erro')?.textContent).toContain('Não foi possível carregar horários');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
